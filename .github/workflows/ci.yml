@@ -108,9 +108,6 @@ jobs:
           #   postgresql:// - example connection strings, not fetchable
           #   ^https?://$   - bare scheme names quoted in prose
           #
-          # CLAUDE.md is skipped: its stacking preamble links to workspace files
-          # that live one level above this repo and are not part of it.
-          #
           # Links in YAML (the issue forms) are not globbed here, because a link
           # to a file this branch adds cannot resolve on the default branch until
           # the branch merges. scripts/validate-recipes.sh checks those against
@@ -121,7 +118,6 @@ jobs:
             --accept 200,206,401
             --exclude ^postgresql://
             --exclude ^https?://$
-            --exclude-path CLAUDE.md
             "**/*.md"
             "**/*.json"
           fail: true
