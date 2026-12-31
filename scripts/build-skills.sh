@@ -48,11 +48,19 @@ fail() {
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 
+# Did this script write that SKILL.md? The marker counts only as the first line
+# after the frontmatter, so a hand-written skill that quotes it somewhere else is
+# never taken for a generated one and deleted.
+is_generated() {
+	awk '{ sub(/\r$/, "") } /^---$/ && n < 2 { n++; next } n == 2 && NF { print; exit }' "$1" |
+		grep '^<!-- Generated from recipes/' > /dev/null
+}
+
 # Names of the folders in skills/ that this script wrote.
 generated_skills() {
 	for file in skills/*/SKILL.md; do
 		[ -f "$file" ] || continue
-		if grep -q '^<!-- Generated from recipes/' "$file"; then
+		if is_generated "$file"; then
 			basename "$(dirname "$file")"
 		fi
 	done
@@ -96,7 +104,7 @@ while IFS= read -r recipe; do
 		;;
 	esac
 	seen="$seen$name "
-	if [ -f "skills/$name/SKILL.md" ] && ! grep -q '^<!-- Generated from recipes/' "skills/$name/SKILL.md"; then
+	if [ -f "skills/$name/SKILL.md" ] && ! is_generated "skills/$name/SKILL.md"; then
 		fail "$recipe: skills/$name is a hand-written skill, so the recipe needs another file name"
 		continue
 	fi

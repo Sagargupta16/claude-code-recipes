@@ -52,7 +52,7 @@ Add no dependency the project does not have, unless you ask first. When you find
 
 Write tests with the project's own setup. For each endpoint, whatever applies to it: the normal case, invalid input, a missing record, no sign-in, and a signed-in user who may not touch the record. Add a duplicate for unique fields and the page limits for lists.
 
-Run the whole test suite, and the linter and the type checker if the project has them. Then start the server and call every new endpoint twice, once with a good request and once with a bad one. Show each request, its status and its body, and stop the server.
+Run the whole test suite, and the linter and the type checker if the project has them. Then start the server with a local or throwaway database and call every new endpoint twice, once with a good request and once with a bad one. Show each request, its status and its body, and stop the server. If the project is only set up for a shared database, do not make these calls and say so in the report.
 
 ## 5. REPORT
 

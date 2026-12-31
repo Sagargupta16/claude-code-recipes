@@ -15,7 +15,7 @@ MCP (Model Context Protocol) lets Claude Code connect to external services -- Gi
 
 ---
 
-**In another agent** the servers are the same and only the file changes (from each tool's own documentation, read on 2026-12-31): Copilot CLI reads this `.mcp.json` as it is, Cursor has `.cursor/mcp.json` with the same `mcpServers` key, and Codex has `[mcp_servers.<name>]` tables in `config.toml`, which `codex mcp add` writes for you.
+**In another agent** the servers are the same and only the file changes (from each tool's own documentation, read on 2026-12-31): Copilot CLI reads this `.mcp.json` as it is, Grok Build (Cursor) has `.cursor/mcp.json` with the same `mcpServers` key, and Codex has `[mcp_servers.<name>]` tables in `config.toml`, which `codex mcp add` writes for you.
 
 ---
 

@@ -2,7 +2,7 @@
 
 ## [2.0.0] - 2026-12-31
 
-`claude-code-recipes` and `agent-recipes` are one repo now, called `agent-recipes`, for any coding agent. Half of the 22 prompts in `agent-recipes` did the job of a slash command in `claude-code-recipes`.
+`claude-code-recipes` and `agent-recipes` are one repo now, called `agent-recipes`, for any coding agent. Eight of the 22 prompts in `agent-recipes` did the job of a slash command in `claude-code-recipes`.
 
 ### If you use claude-code-recipes
 
@@ -34,7 +34,7 @@ Nothing to do. All 22 recipes and skills kept their path and name, and `npx skil
 
 - `recipes/`: the 22 task recipes of agent-recipes (commit `12678e5`), and 10 new ones written from the commands that had no counterpart: `commit-message`, `pr-description`, `repo-health-audit`, `status-dashboard`, `root-cause-debug`, `refactor`, `api-endpoint-generator`, `ui-component-generator`, `docstring-writer` and `framework-migration`
 - `skills/`: every task recipe as an Agent Skill, built by `scripts/build-skills.sh`. The five convention skills stay hand-written
-- README: which recipe type works in Claude Code, Codex, Cursor and GitHub Copilot, from each tool's documentation and one run in Codex. The folder guides say how to use subagents, hooks and MCP configs in the other agents
+- README: which recipe type works in Claude Code, Codex, Grok Build (Cursor until 2026) and GitHub Copilot, from each tool's documentation and one run in Codex. The folder guides say how to use subagents, hooks and MCP configs in the other agents
 - Marketplace: `renames`, so an installed `recipe-commands` moves to `agent-recipes`
 - `scripts/lint-recipes.sh` and `scripts/extract-prompt.sh`, from agent-recipes
 

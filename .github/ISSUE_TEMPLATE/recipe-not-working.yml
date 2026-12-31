@@ -40,7 +40,7 @@ body:
     attributes:
       label: Agent and version
       description: The agent you used and its version, e.g. the output of `claude --version`
-      placeholder: Claude Code 2.1.x / Codex CLI 0.x / Cursor 3.x
+      placeholder: Claude Code 2.1.x / Codex CLI 0.x / Grok Build 3.x
     validations:
       required: true
 

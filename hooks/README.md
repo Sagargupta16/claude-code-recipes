@@ -84,7 +84,7 @@ Trigger the event (e.g., ask Claude to commit) and confirm the hook runs. If not
 
 From each tool's own documentation, read on 2026-12-31 and not tried here:
 
-- **Cursor** loads hooks from `.claude/settings.json` while the setting "Include Third-Party Plugins, Skills, and Other Configs" is on, which is the default.
+- **Grok Build (Cursor)** loads hooks from `.claude/settings.json` while the setting "Include Third-Party Plugins, Skills, and Other Configs" is on, which is the default.
 - **GitHub Copilot** reads `.claude/settings.json` too, next to its own `.github/hooks/*.json`. There, every non-zero exit code of a `PreToolUse` hook blocks, not only 2.
 - **Codex** uses the same nesting in `.codex/hooks.json`, and exit 2 blocks. `block-dangerous-commands.sh` fits as it is, because a shell command arrives as `Bash` with `.tool_input.command`. `secret-scan.sh` and `post-edit-format.sh` do not: Codex reports file edits as `apply_patch`, without the fields they read.
 

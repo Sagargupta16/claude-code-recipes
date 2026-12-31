@@ -8,7 +8,7 @@
 
 ## Which File Name
 
-Codex, Cursor, GitHub Copilot, Gemini CLI, Windsurf, Zed, Aider and many more read `AGENTS.md`.
+Codex, Grok Build (Cursor), GitHub Copilot, Gemini CLI, Windsurf, Zed, Aider and many more read `AGENTS.md`.
 
 Claude Code has its own name, `CLAUDE.md`. From version 2.1.277 it also reads `AGENTS.md`, but only when there is no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in that folder or above it ([docs](https://code.claude.com/docs/en/memory)). If you have one of those, or an older version, keep the text in `AGENTS.md` and make this the first line of `CLAUDE.md`:
 

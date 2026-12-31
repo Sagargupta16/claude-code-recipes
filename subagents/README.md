@@ -47,7 +47,7 @@ rm .claude/agents/README.md
 
 From each tool's own documentation, read on 2026-12-31 and not tried here:
 
-- **Cursor** reads `.cursor/agents/` and also `.claude/agents/`.
+- **Grok Build (Cursor)** reads `.cursor/agents/` and also `.claude/agents/`.
 - **GitHub Copilot** reads `.github/agents/`. It accepts the same `tools` string.
 - **Codex** keeps subagents as TOML in `.codex/agents/`. Put `name` and `description` there and the text below the frontmatter into `developer_instructions`.
 

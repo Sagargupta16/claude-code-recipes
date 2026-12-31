@@ -22,7 +22,9 @@ Cover the repos that STATUS.md already names. For a new file, take the 10 repos 
 
 - My open pull requests: gh search prs --author=@me --state=open --limit 100 --json repository,title,number,url,createdAt
 - For each one: gh pr view {number} --repo {owner}/{repo} --json isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup
-- CI of each covered repo: gh run list --repo {owner}/{repo} --branch {default_branch} --limit 10 --json workflowName,conclusion,createdAt
+- Default branch of each covered repo: gh repo view {owner}/{repo} --json defaultBranchRef --jq .defaultBranchRef.name
+- CI of each covered repo: gh workflow list --repo {owner}/{repo} --json id,name,state
+  Then for each active workflow: gh run list --repo {owner}/{repo} --workflow {id} --branch {default_branch} --status completed --limit 1 --json conclusion,createdAt,databaseId
 - Open alerts of each covered repo: gh api "repos/{owner}/{repo}/dependabot/alerts?state=open&per_page=100" --jq length
 
 ## 2. WRITE THE FILE
@@ -30,7 +32,7 @@ Cover the repos that STATUS.md already names. For a new file, take the 10 repos 
 - Last updated: today's date
 - Action items: what needs a person, the most urgent first
 - Open pull requests: repo, number, title, CI, review, next action
-- CI health: repo, newest result on the default branch, date
+- CI health: repo, newest result of each workflow on the default branch, date
 - Security alerts: repo and number of open alerts
 
 ## RULES
@@ -65,7 +67,7 @@ Not refreshed: alerts of acme/infra (403, the token cannot read them).
 ## Customization Tips
 
 - **For a daily run**, start your agent with this recipe from a scheduler and add: "If nothing changed, write only the date."
-- **For a team page**, replace `author:@me` with `org:<name>` and add: "Add a column with the author."
+- **For a team page**, replace `--author=@me` with `--owner=<name>` and add: "Add a column with the author."
 - **To add releases**, add: "For each repo, compare the newest tag with the newest release and list the ones with unreleased commits."
 - **To look at pull requests only**, use [Multi-Repo PR Check](../code-review/multi-repo-pr-check.md), which reads the review comments as well.
 

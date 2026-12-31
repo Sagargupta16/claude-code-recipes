@@ -40,7 +40,7 @@ One step at a time. After each step run the tests that cover the target, and the
 
 ## 4. CHECK AND REPORT
 
-Run the full test suite and everything else from the baseline, and compare. When the target can be called on its own, also run the old version and the new one on many generated inputs, bad ones included, and compare the results and the errors. Tests rarely cover rounding, order, or which error comes first. Then report:
+Run the full test suite and everything else from the baseline, and compare. When the target only computes a result and touches no file, database or network, also run the old version and the new one on many generated inputs, bad ones included, and compare the results and the errors. Tests rarely cover rounding, order, or which error comes first. Then report:
 
 - each step and the files it touched
 - tests: before and after, and the comparison of old and new if you ran one

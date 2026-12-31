@@ -60,7 +60,7 @@ cp -r agent-recipes/skills/react-patterns .claude/skills/
 |-------|----------------|
 | Claude Code | `.claude/skills/` |
 | Codex | `.agents/skills/` |
-| Cursor | `.agents/skills/` or `.cursor/skills/` |
+| Grok Build (Cursor) | `.agents/skills/` or `.cursor/skills/` |
 | GitHub Copilot | `.agents/skills/`, `.github/skills/` or `.claude/skills/` |
 
 If you copy the whole folder, remove this README afterwards (`rm -f .claude/skills/README.md`). It is not a skill, and left there it shows up as one.

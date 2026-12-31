@@ -3,7 +3,7 @@
 [![CI](https://github.com/Sagargupta16/agent-recipes/actions/workflows/ci.yml/badge.svg)](https://github.com/Sagargupta16/agent-recipes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **66 copy-paste recipes** for AI coding agents. 32 of them are developer tasks that work in Claude Code, Codex, Cursor, GitHub Copilot or any agent you can paste a prompt into. The rest set the agent up: subagents, hooks, convention skills, MCP servers, workflows and AGENTS.md templates.
+> **66 copy-paste recipes** for AI coding agents. 32 of them are developer tasks that work in Claude Code, Codex, Grok Build (formerly Cursor), GitHub Copilot or any agent you can paste a prompt into. The rest set the agent up: subagents, hooks, convention skills, MCP servers, workflows and AGENTS.md templates.
 
 ```bash
 npx skills add Sagargupta16/agent-recipes
@@ -17,7 +17,7 @@ Installed something and it stays silent? Agent config fails quietly, so start at
 
 ## What Works Where
 
-| Recipe type | Claude Code | Codex | Cursor | GitHub Copilot | Other agents |
+| Recipe type | Claude Code | Codex | Grok Build (Cursor) | GitHub Copilot | Other agents |
 |-------------|-------------|-------|--------|----------------|--------------|
 | [Task recipes](#task-recipes-32) and [convention skills](#convention-skills-5) | `.claude/skills/` | `.agents/skills/` | `.agents/skills/` or `.cursor/skills/` | `.agents/skills/` or `.github/skills/` | `npx skills add` knows many more; or paste the prompt |
 | [AGENTS.md templates](#agentsmd-templates-3) | Yes, see [the note](agents-md/README.md#which-file-name) | Yes | Yes | Yes | Most agents read `AGENTS.md` |
@@ -25,7 +25,7 @@ Installed something and it stays silent? Agent config fails quietly, so start at
 | [Hooks](#hooks-7) | `.claude/settings.json` | The command guard only, in `.codex/hooks.json` | Reads `.claude/settings.json` | Reads `.claude/settings.json` | No |
 | [MCP configs](#mcp-configs-5) | `.mcp.json` | `config.toml`, other format | `mcp.json` | `.mcp.json` (Copilot CLI) | Same server, the agent's own file |
 
-The Claude Code column is tested here, on every pull request where a script can do it. In Codex, the `commit-message` skill was run once from `.agents/skills/` (Codex 0.169.1, 2026-12-31): it loaded by itself and followed the recipe. Everything else in the other columns comes from each tool's own documentation, read on 2026-12-31: [Codex](https://learn.chatgpt.com/docs/build-skills), [Cursor](https://docs.grok.com/build/agents-window/skills), [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills). If one is wrong, [open an issue](https://github.com/Sagargupta16/agent-recipes/issues).
+The Claude Code column is tested here, on every pull request where a script can do it. In Codex, the `commit-message` skill was run once from `.agents/skills/` (Codex 0.169.1, 2026-12-31): it loaded by itself and followed the recipe. Everything else in the other columns comes from each tool's own documentation, read on 2026-12-31: [Codex](https://learn.chatgpt.com/docs/build-skills), [Grok Build](https://docs.grok.com/build/agents-window/skills), [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills). Grok Build is the new name of Cursor, and its folders are still called `.cursor/`. If one is wrong, [open an issue](https://github.com/Sagargupta16/agent-recipes/issues).
 
 ---
 

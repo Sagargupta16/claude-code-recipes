@@ -69,7 +69,7 @@ For each function/method/class, generate tests for:
 
 ## TEST NAMING CONVENTION
 
-Use descriptive names that describe the scenario and expected outcome:
+Follow the names of the existing tests. If there are none, describe the scenario and the expected outcome:
 `[methodName]_[scenario]_[expectedResult]`
 
 Examples:

@@ -12,7 +12,7 @@ Thank you for contributing! This guide explains how to add recipes, improve exis
 | **Improve a recipe** | Better prompts, additional edge cases, clearer instructions |
 | **Fix a bug** | Recipe that doesn't work as expected |
 | **Add a template** | New AGENTS.md template for a specific use case |
-| **Try one in another agent** | Tell us whether [What Works Where](README.md#what-works-where) is right for Codex, Cursor, Copilot or the one you use |
+| **Try one in another agent** | Tell us whether [What Works Where](README.md#what-works-where) is right for Codex, Grok Build (Cursor), Copilot or the one you use |
 | **Documentation** | Improve README files, add examples, fix typos |
 
 ---

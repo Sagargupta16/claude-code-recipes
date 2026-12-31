@@ -24,13 +24,16 @@ Forks and archived repos are left out. Cover public repos only, unless I asked f
 
 The calls are independent and read-only, so run them for several repos at a time.
 
-- CI: gh run list --repo {owner}/{repo} --branch {default_branch} --limit 10 --json workflowName,conclusion,createdAt
-  Take the newest run of each workflow. A repo without workflows is "none" and not "failing".
+- CI: gh workflow list --repo {owner}/{repo} --json id,name,state
+  Then for each active workflow: gh run list --repo {owner}/{repo} --workflow {id} --branch {default_branch} --status completed --limit 1 --json conclusion,createdAt,databaseId
+  A repo without workflows is "none" and not "failing". A workflow that never ran on that branch does not count.
 - Security: gh api "repos/{owner}/{repo}/dependabot/alerts?state=open&per_page=100" --jq "[.[].security_advisory.severity]"
 - Files: gh api repos/{owner}/{repo}/contents --jq "[.[].name]"
   Look for README, LICENSE and .gitignore.
-- Bot pull requests: gh pr list --repo {owner}/{repo} --json number,title,author,createdAt
-  Count the ones opened by dependabot or renovate.
+- Pull requests: gh pr list --repo {owner}/{repo} --limit 100 --json number,title,author,createdAt
+  Count the ones opened by dependabot or renovate, and note the ones from other people.
+- Issues: gh issue list --repo {owner}/{repo} --limit 100 --json number,author
+  Note the ones from other people.
 - Staleness: the pushedAt date from step 1.
 
 When a call answers 403 or 404, write "not readable" for that check and go on. Do not guess. Alerts that are switched off are not the same as no alerts.
@@ -45,7 +48,7 @@ Then three short lists. Give each entry the repo name and the exact next command
 
 - Critical: CI failing on the default branch, an open alert of high or critical severity, a public repo without a license
 - Warnings: no README or .gitignore, alerts switched off, a bot pull request open for more than 30 days
-- Candidates to archive: no push in 12 months and no open issue or pull request from another person
+- Candidates to archive: no push in 12 months and no open issue or pull request from another person. Leave a repo out when one of these two was not readable
 
 End with the counts: repos checked of repos found, and the checks that were not readable.
 ```
