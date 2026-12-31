@@ -1,5 +1,58 @@
 # Changelog
 
+## [2.0.0] - 2026-12-31
+
+`claude-code-recipes` and `agent-recipes` are one repo now, called `agent-recipes`, for any coding agent. Eight of the 22 prompts in `agent-recipes` did the job of a slash command in `claude-code-recipes`.
+
+### If you use claude-code-recipes
+
+- **Plugins:** run `/plugin marketplace update claude-code-recipes` and start a new session. `recipe-commands` turns into `agent-recipes` by itself, and the other four plugins stay as they are. The marketplace keeps the name you added it under
+- **Copied command files** in `.claude/commands/` keep working. Replace them when you like: `npx skills add Sagargupta16/agent-recipes`
+- **What is different:** a command named its own model and pre-approved a few tools. A skill runs on the model of your session and asks for permission the way your session does
+
+| Old command | Now |
+|-------------|-----|
+| `/code-review` | `/pr-review` |
+| `/pr-description`, `/commit-message`, `/refactor` | Same name |
+| `/test-gen` | `/generate-unit-tests` |
+| `/doc-gen` | `/docstring-writer`, or `/readme-generator` and `/api-docs-generator` |
+| `/debug` | `/root-cause-debug` |
+| `/migrate` | `/framework-migration` |
+| `/security-audit` | `/owasp-audit` and `/secret-scanner` |
+| `/performance-audit` | `/performance-review` |
+| `/api-gen` | `/api-endpoint-generator` |
+| `/component-gen` | `/ui-component-generator` |
+| `/check-all-prs` | `/multi-repo-pr-check` |
+| `/audit-repos` | `/repo-health-audit` |
+| `/update-status` | `/status-dashboard` |
+
+### If you use agent-recipes
+
+Nothing to do. All 22 recipes and skills kept their path and name, and `npx skills add Sagargupta16/agent-recipes` and `agent-recipes@agent-recipes` stay valid.
+
+### Added
+
+- `recipes/`: the 22 task recipes of agent-recipes (commit `12678e5`), and 10 new ones written from the commands that had no counterpart: `commit-message`, `pr-description`, `repo-health-audit`, `status-dashboard`, `root-cause-debug`, `refactor`, `api-endpoint-generator`, `ui-component-generator`, `docstring-writer` and `framework-migration`
+- `skills/`: every task recipe as an Agent Skill, built by `scripts/build-skills.sh`. The five convention skills stay hand-written
+- README: which recipe type works in Claude Code, Codex, Grok Build (Cursor until 2026) and GitHub Copilot, from each tool's documentation and one run in Codex. The folder guides say how to use subagents, hooks and MCP configs in the other agents
+- Marketplace: `renames`, so an installed `recipe-commands` moves to `agent-recipes`
+- `scripts/lint-recipes.sh` and `scripts/extract-prompt.sh`, from agent-recipes
+
+### Changed
+
+- `pr-review` first settles what to review: the PR or range you name, else the staged changes, else the branch, else the working tree
+- `owasp-audit` first reads the stack, skips what cannot apply, and runs the project's dependency audit
+- `performance-review` starts from the project type and has a section on frontend loading and rendering
+- `generate-unit-tests` matches the tests that are there, runs what it wrote, and reports a bug instead of bending the test
+- `multi-repo-pr-check` lists up to 100 pull requests. `gh search prs` stops at 30 when no limit is given
+- `claude-md/` is `agents-md/`, and the three templates are `AGENTS.md` files. The guide says how Claude Code reads that name
+- The workflows call the new skill names
+- Recipe count is 66: 32 task recipes, 9 subagents, 7 hooks, 5 convention skills, 5 MCP configs, 5 workflows, 3 templates
+
+### Removed
+
+- `commands/`: see the table above
+
 ## [1.3.0] - 2026-10-18
 
 ### Added

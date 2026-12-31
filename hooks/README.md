@@ -1,6 +1,6 @@
 # Hooks
 
-> Event-triggered scripts that run automatically during Claude Code sessions.
+> Event-triggered scripts that run automatically during an agent session. Written for Claude Code; see [other agents](#other-agents) for the rest.
 
 Hooks let you automate repetitive tasks -- linting before commits, formatting after edits, running tests before pushes, and sending notifications when work is done. They run as shell scripts triggered by specific events in your Claude Code workflow.
 
@@ -30,7 +30,7 @@ When the event fires and the matcher matches, Claude Code runs your handler. Blo
 | Secret Scan | `PreToolUse` | `Edit\|Write\|NotebookEdit` | Blocks an edit that would write an AWS, GitHub, Slack, Stripe, Google, Anthropic or OpenAI key, or a private key, to disk | [secret-scan.sh](secret-scan.sh) |
 | Settings Example | -- | -- | Complete settings.json with all hooks | [settings-hook-examples.json](settings-hook-examples.json) |
 
-All of them except the settings example also install as two plugins, `recipe-hooks` (lint, format, test, notify) and `recipe-guards` (the two security hooks). See [Install as plugins](../README.md#install-as-plugins).
+All of them except the settings example also install as two plugins, `recipe-hooks` (lint, format, test, notify) and `recipe-guards` (the two security hooks). See [As Claude Code plugins](../README.md#as-claude-code-plugins).
 
 ### The two guard hooks
 
@@ -47,7 +47,7 @@ All of them except the settings example also install as two plugins, `recipe-hoo
 ```bash
 # Copy all hook scripts to your project
 mkdir -p .claude/hooks
-cp claude-code-recipes/hooks/*.sh .claude/hooks/
+cp agent-recipes/hooks/*.sh .claude/hooks/
 chmod +x .claude/hooks/*.sh
 ```
 
@@ -77,6 +77,16 @@ Add hook definitions to `.claude/settings.json`. See [settings-hook-examples.jso
 ### 3. Verify
 
 Trigger the event (e.g., ask Claude to commit) and confirm the hook runs. If nothing happens, run `claude --debug` and check the debug log: a hook whose matcher never matches fails silently. See [TROUBLESHOOTING.md](../TROUBLESHOOTING.md#my-hook-never-fires).
+
+---
+
+### Other agents
+
+From each tool's own documentation, read on 2026-12-31 and not tried here:
+
+- **Grok Build (Cursor)** loads hooks from `.claude/settings.json` while the setting "Include Third-Party Plugins, Skills, and Other Configs" is on, which is the default.
+- **GitHub Copilot** reads `.claude/settings.json` too, next to its own `.github/hooks/*.json`. There, every non-zero exit code of a `PreToolUse` hook blocks, not only 2.
+- **Codex** uses the same nesting in `.codex/hooks.json`, and exit 2 blocks. `block-dangerous-commands.sh` fits as it is, because a shell command arrives as `Bash` with `.tool_input.command`. `secret-scan.sh` and `post-edit-format.sh` do not: Codex reports file edits as `apply_patch`, without the fields they read.
 
 ---
 

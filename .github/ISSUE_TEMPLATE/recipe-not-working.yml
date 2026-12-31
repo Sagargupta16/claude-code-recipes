@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Most Claude Code config failures are silent: the recipe just does nothing, with no error.
-        [TROUBLESHOOTING.md](https://github.com/Sagargupta16/claude-code-recipes/blob/main/TROUBLESHOOTING.md)
+        Most agent config failures are silent: the recipe just does nothing, with no error.
+        [TROUBLESHOOTING.md](https://github.com/Sagargupta16/agent-recipes/blob/main/TROUBLESHOOTING.md)
         covers the usual causes by symptom. If none of them fit, fill this in.
 
   - type: dropdown
@@ -15,13 +15,13 @@ body:
     attributes:
       label: Category
       options:
-        - Command (commands/)
+        - Task recipe (recipes/, or the skill built from it)
         - Subagent (subagents/)
         - Hook (hooks/)
-        - Skill (skills/)
+        - Convention skill (skills/)
         - MCP config (mcp-configs/)
         - Workflow (workflows/)
-        - CLAUDE.md template (claude-md/)
+        - AGENTS.md template (agents-md/)
         - Documentation
     validations:
       required: true
@@ -38,9 +38,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Claude Code version
-      description: Output of `claude --version`
-      placeholder: "2.1.x"
+      label: Agent and version
+      description: The agent you used and its version, e.g. the output of `claude --version`
+      placeholder: Claude Code 2.1.x / Codex CLI 0.x / Grok Build 3.x
     validations:
       required: true
 
@@ -64,7 +64,7 @@ body:
     attributes:
       label: What happened instead
       description: |
-        Paste any output. If nothing at all happened, run `claude --debug`, reproduce it,
+        Paste any output. If nothing at all happened in Claude Code, run `claude --debug`, reproduce it,
         and paste the relevant lines: silent failures usually only show up there.
     validations:
       required: true

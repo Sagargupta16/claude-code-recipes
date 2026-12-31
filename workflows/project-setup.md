@@ -1,8 +1,10 @@
 # Workflow: Project Setup
 
-> Set up Claude Code for a new project: create CLAUDE.md, add commands, configure hooks, and add MCP servers.
+> Set up a coding agent for a new project: write AGENTS.md, add task skills, configure hooks, and add MCP servers.
 
-Run this workflow once when you start using Claude Code on a project. It takes about 15 minutes and dramatically improves Claude's effectiveness.
+Run this workflow once when you start using an agent on a project. It takes about 15 minutes, and after it the agent knows your stack, your commands and your rules.
+
+The paths and config files below are Claude Code's. Steps 1, 2 and 5 are the same in every agent apart from the folder name. For the rest, see [What Works Where](../README.md#what-works-where).
 
 ---
 
@@ -10,83 +12,77 @@ Run this workflow once when you start using Claude Code on a project. It takes a
 
 | Phase | What You Set Up | Time |
 |-------|----------------|------|
-| 1. CLAUDE.md | Project context and conventions | 5 min |
-| 2. Commands | Reusable slash commands | 3 min |
+| 1. AGENTS.md | Project context and conventions | 5 min |
+| 2. Task skills | Reusable tasks you call by name | 3 min |
 | 3. Hooks | Automated linting, formatting, testing | 3 min |
 | 4. MCP Servers | External tool integrations | 2 min |
-| 5. Skills | Convention knowledge modules | 2 min |
+| 5. Convention skills | How code should look in one area | 2 min |
 
 ---
 
-## Step 1: Create CLAUDE.md
+## Step 1: Create AGENTS.md
 
-The `CLAUDE.md` file is your project's instruction manual for Claude. It tells Claude about your tech stack, conventions, and how to work in your codebase.
+`AGENTS.md` is your project's instruction manual for agents. It holds your tech stack, conventions, and how to work in your codebase. Most agents read this file name. For Claude Code, see [which file name](../agents-md/README.md#which-file-name).
 
 **Prompt**:
 ```
-Analyze this project and help me create a CLAUDE.md file. Examine:
+Analyze this project and help me create an AGENTS.md file. Examine:
 1. The tech stack (languages, frameworks, major dependencies)
 2. Project structure (how code is organized)
 3. Build and test commands
 4. Existing conventions (naming, patterns, architecture)
 5. CI/CD setup
 
-Then generate a CLAUDE.md that captures all of this.
+Then write an AGENTS.md with only what the code does not show by itself.
 ```
 
 **Or start from a template**:
 
 | Template | Best For | Link |
 |----------|----------|------|
-| Starter | Solo projects, quick setup | [starter.md](../claude-md/starter.md) |
-| Team Project | Team conventions, CI/CD | [team-project.md](../claude-md/team-project.md) |
-| Monorepo | Multi-package workspaces | [monorepo.md](../claude-md/monorepo.md) |
+| Starter | Solo projects, quick setup | [starter.md](../agents-md/starter.md) |
+| Team Project | Team conventions, CI/CD | [team-project.md](../agents-md/team-project.md) |
+| Monorepo | Multi-package workspaces | [monorepo.md](../agents-md/monorepo.md) |
 
 ```bash
 # Copy a template and customize it
-cp claude-code-recipes/claude-md/starter.md CLAUDE.md
+cp agent-recipes/agents-md/starter.md AGENTS.md
 ```
 
 **Placement**:
-- `CLAUDE.md` in the repo root -- loaded for every session
-- `some-dir/CLAUDE.md` -- loaded when working in that directory
+- `AGENTS.md` in the repo root -- loaded for every session
+- `some-dir/AGENTS.md` -- loaded when working in that directory
 
 ---
 
-## Step 2: Add Commands
+## Step 2: Add Task Skills
 
-Commands are reusable prompts you invoke with `/command-name`. Copy the ones relevant to your workflow.
+A task skill is a reusable prompt you call with `/skill-name`, or that the agent loads when your request fits its description. Take the ones you will use.
 
-**Prompt**:
-```
-Set up Claude Code commands for this project. I want:
-- /code-review -- review staged changes
-- /test-gen -- generate tests for a file
-- /commit-message -- generate commit messages
-- /pr-description -- generate PR descriptions
-
-Copy the command files and verify they work.
+**One line**, which asks for the agent and copies the files into the right folder:
+```bash
+npx skills add Sagargupta16/agent-recipes --skill pr-review generate-unit-tests commit-message pr-description
 ```
 
 **Manual setup**:
 ```bash
-# Create the commands directory
-mkdir -p .claude/commands
+# Create the skills directory
+mkdir -p .claude/skills
 
-# Copy commands you want
-cp claude-code-recipes/commands/code-review.md .claude/commands/
-cp claude-code-recipes/commands/test-gen.md .claude/commands/
-cp claude-code-recipes/commands/commit-message.md .claude/commands/
-cp claude-code-recipes/commands/pr-description.md .claude/commands/
+# Copy the skills you want
+cp -r agent-recipes/skills/pr-review .claude/skills/
+cp -r agent-recipes/skills/generate-unit-tests .claude/skills/
+cp -r agent-recipes/skills/commit-message .claude/skills/
+cp -r agent-recipes/skills/pr-description .claude/skills/
 ```
 
-**Recommended starter commands**:
+**Good ones to start with**:
 
-| Command | Why It's Essential |
-|---------|-------------------|
-| `/code-review` | Catch bugs before committing |
+| Skill | Why |
+|-------|-----|
+| `/pr-review` | Catch bugs before committing |
 | `/commit-message` | Consistent commit messages |
-| `/test-gen` | Fast test generation |
+| `/generate-unit-tests` | Fast test generation |
 | `/pr-description` | Save time on PR write-ups |
 
 ---
@@ -110,10 +106,10 @@ then configure the hooks in .claude/settings.json.
 ```bash
 # Copy hook scripts
 mkdir -p .claude/hooks
-cp claude-code-recipes/hooks/pre-commit-lint.sh .claude/hooks/
-cp claude-code-recipes/hooks/post-edit-format.sh .claude/hooks/
-cp claude-code-recipes/hooks/pre-push-test.sh .claude/hooks/
-cp claude-code-recipes/hooks/notification.sh .claude/hooks/
+cp agent-recipes/hooks/pre-commit-lint.sh .claude/hooks/
+cp agent-recipes/hooks/post-edit-format.sh .claude/hooks/
+cp agent-recipes/hooks/pre-push-test.sh .claude/hooks/
+cp agent-recipes/hooks/notification.sh .claude/hooks/
 chmod +x .claude/hooks/*.sh
 
 # Create settings.json with hook config
@@ -220,9 +216,9 @@ EOF
 
 ---
 
-## Step 5: Add Skills
+## Step 5: Add Convention Skills
 
-Skills teach Claude your team's conventions without repeating them every session.
+Convention skills teach the agent how your code should look, without repeating it every session.
 
 **Prompt**:
 ```
@@ -237,13 +233,13 @@ Set up skills for this project based on our tech stack:
 ```bash
 # Copy relevant skills
 mkdir -p .claude/skills
-cp -r claude-code-recipes/skills/git-workflow .claude/skills/
-cp -r claude-code-recipes/skills/testing-strategy .claude/skills/
+cp -r agent-recipes/skills/git-workflow .claude/skills/
+cp -r agent-recipes/skills/testing-strategy .claude/skills/
 
 # Add tech-specific skills
-cp -r claude-code-recipes/skills/react-patterns .claude/skills/       # if React
-cp -r claude-code-recipes/skills/typescript-strict .claude/skills/    # if TypeScript
-cp -r claude-code-recipes/skills/api-design .claude/skills/           # if building APIs
+cp -r agent-recipes/skills/react-patterns .claude/skills/       # if React
+cp -r agent-recipes/skills/typescript-strict .claude/skills/    # if TypeScript
+cp -r agent-recipes/skills/api-design .claude/skills/           # if building APIs
 ```
 
 ---
@@ -254,21 +250,20 @@ After setup, your project should have:
 
 ```
 project-root/
-  CLAUDE.md                          # Project context
+  AGENTS.md                          # Project context
   .mcp.json                          # MCP server configs
   .claude/
     settings.json                    # Hook configurations
-    commands/
-      code-review.md
-      commit-message.md
-      test-gen.md
-      pr-description.md
     hooks/
       pre-commit-lint.sh
       post-edit-format.sh
       pre-push-test.sh
       notification.sh
     skills/
+      pr-review/SKILL.md
+      commit-message/SKILL.md
+      generate-unit-tests/SKILL.md
+      pr-description/SKILL.md
       git-workflow/SKILL.md
       testing-strategy/SKILL.md
       react-patterns/SKILL.md        # if applicable
@@ -284,20 +279,20 @@ Test that everything works:
 ```
 1. Ask Claude to make a small edit -> post-edit format hook should run
 2. Ask Claude to commit -> pre-commit lint hook should run
-3. Run /code-review -> command should work
-4. Run /test-gen on a file -> command should generate tests
-5. Check that Claude knows your conventions (ask about your stack)
+3. Run /pr-review -> it should name the changes it reviews
+4. Run /generate-unit-tests on a file -> it should write and run tests
+5. Ask about your stack -> the answer should come from AGENTS.md
 ```
 
 ---
 
 ## Checklist
 
-- [ ] CLAUDE.md created with accurate project info
-- [ ] Essential commands copied to `.claude/commands/`
+- [ ] AGENTS.md created with accurate project info
+- [ ] Task skills copied to `.claude/skills/`
 - [ ] Hooks configured in `.claude/settings.json`
 - [ ] MCP servers added to `.mcp.json`
-- [ ] Skills added for your tech stack
+- [ ] Convention skills added for your tech stack
 - [ ] All hook scripts are executable (`chmod +x`)
 - [ ] `.mcp.json` is in `.gitignore` (if it contains secrets)
 - [ ] Everything verified with a quick test

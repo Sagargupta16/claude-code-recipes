@@ -1,5 +1,5 @@
 name: Recipe request
-description: Suggest a new command, subagent, hook, skill, MCP config, or workflow
+description: Suggest a new task recipe, subagent, hook, skill, MCP config, or workflow
 title: "[request] "
 labels: ["enhancement"]
 body:
@@ -8,13 +8,13 @@ body:
     attributes:
       label: Category
       options:
-        - Command (commands/)
+        - Task recipe (recipes/)
         - Subagent (subagents/)
         - Hook (hooks/)
-        - Skill (skills/)
+        - Convention skill (skills/)
         - MCP config (mcp-configs/)
         - Workflow (workflows/)
-        - CLAUDE.md template (claude-md/)
+        - AGENTS.md template (agents-md/)
         - Not sure
     validations:
       required: true

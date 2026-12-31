@@ -1,35 +1,73 @@
-# Claude Code Recipes - Cheatsheet
+# Agent Recipes - Cheatsheet
 
 > One-page quick reference. For full docs, see the [README](README.md). If a recipe installs but does nothing, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ---
 
-## Commands
-
-Copy to `.claude/commands/` and invoke with `/command-name`.
+## Install
 
 ```bash
-mkdir -p .claude/commands
-cp commands/code-review.md .claude/commands/
+# Any agent: pick skills and agents from a list
+npx skills add Sagargupta16/agent-recipes
 ```
 
-| Command | What It Does |
-|---------|-------------|
-| `/code-review` | Review staged changes for bugs, style, security |
-| `/pr-description` | Generate PR title + description from branch diff |
-| `/commit-message` | Generate conventional commit message |
-| `/refactor` | Plan and execute a refactoring safely |
-| `/test-gen` | Generate tests for a file or function |
-| `/doc-gen` | Generate documentation for code |
-| `/debug` | Systematic debugging workflow |
-| `/migrate` | Migrate between framework versions or languages |
-| `/security-audit` | Scan for OWASP Top 10 vulnerabilities |
-| `/performance-audit` | Find performance bottlenecks |
-| `/api-gen` | Generate REST endpoints from a spec |
-| `/component-gen` | Generate React/Vue components |
-| `/check-all-prs` | Check all open PRs across repos |
-| `/audit-repos` | Audit all repos for health and security |
-| `/update-status` | Refresh STATUS.md with live GitHub data |
+```text
+# Claude Code: whole sets as plugins
+/plugin marketplace add Sagargupta16/agent-recipes
+/plugin install agent-recipes@agent-recipes
+/plugin install recipe-agents@agent-recipes
+/plugin install recipe-skills@agent-recipes
+/plugin install recipe-hooks@agent-recipes
+/plugin install recipe-guards@agent-recipes
+```
+
+```bash
+# No install: only the prompt of one recipe
+bash scripts/extract-prompt.sh recipes/code-review/pr-review.md
+```
+
+The paths below are Claude Code's. For other agents, see [What Works Where](README.md#what-works-where).
+
+---
+
+## Task Skills
+
+Type `/name`, or ask for the task in your own words. From the plugin the name is `/agent-recipes:name`.
+
+| Skill | What It Does |
+|-------|-------------|
+| `/pr-review` | Review a PR, a branch or staged changes |
+| `/architecture-review` | Analyze the structure of a codebase |
+| `/dependency-audit` | Find outdated, vulnerable or unneeded dependencies |
+| `/performance-review` | Find performance bottlenecks |
+| `/multi-repo-pr-check` | Check your open PRs across repos |
+| `/root-cause-debug` | Find the cause of a bug, fix it, prove it |
+| `/refactor` | Restructure code in small, tested steps |
+| `/api-endpoint-generator` | Add REST endpoints in the project's style |
+| `/ui-component-generator` | Build a React, Vue or Svelte component |
+| `/generate-unit-tests` | Write and run unit tests |
+| `/e2e-test-writer` | Turn user stories into end-to-end tests |
+| `/coverage-gap-finder` | Find untested paths |
+| `/commit-message` | Write a conventional commit message |
+| `/pr-description` | Write a PR title and description |
+| `/repo-health-audit` | Check all your GitHub repos |
+| `/status-dashboard` | Refresh STATUS.md with live GitHub data |
+| `/readme-generator` | Write a README from the repo |
+| `/api-docs-generator` | Write OpenAPI docs from code |
+| `/docstring-writer` | Add doc comments where they help |
+| `/changelog-writer` | Write a changelog from commits |
+| `/framework-migration` | Move to a new major version or framework |
+| `/upgrade-dependencies` | Upgrade dependencies with tests |
+| `/js-to-ts` | Migrate JavaScript to TypeScript |
+| `/class-to-hooks` | Convert React classes to hooks |
+| `/cjs-to-esm` | Convert CommonJS to ES modules |
+| `/secret-scanner` | Find hardcoded secrets |
+| `/owasp-audit` | Check against the OWASP Top 10 |
+| `/input-validation` | Add input validation to endpoints |
+| `/dockerfile-generator` | Write a multi-stage Dockerfile |
+| `/ci-cd-pipeline` | Write a CI/CD pipeline |
+| `/monitoring-setup` | Add health checks, metrics and alerts |
+| `/background-deploy-monitor` | Watch a deploy while you go on working |
 
 ---
 
@@ -79,9 +117,9 @@ Settings config: see [settings-hook-examples.json](hooks/settings-hook-examples.
 
 ---
 
-## Skills
+## Convention Skills
 
-Copy to `.claude/skills/` for convention knowledge.
+Copy to `.claude/skills/` to teach the agent how code should look.
 
 ```bash
 mkdir -p .claude/skills
@@ -100,11 +138,7 @@ cp -r skills/react-patterns .claude/skills/
 
 ## MCP Configs
 
-Add to `.mcp.json` in your project root.
-
-```bash
-# Create .mcp.json and merge configs from mcp-configs/*.json
-```
+Add to `.mcp.json` in your project root, under `mcpServers`.
 
 | Server | Service |
 |--------|---------|
@@ -126,71 +160,16 @@ Reference guides for end-to-end development scenarios.
 | [Bug Fix](workflows/bug-fix.md) | Reproduce -> isolate -> fix -> test -> commit |
 | [Code Migration](workflows/code-migration.md) | Audit -> plan -> migrate -> test -> validate |
 | [PR Review](workflows/pr-review-cycle.md) | Review -> request changes -> iterate -> approve |
-| [Project Setup](workflows/project-setup.md) | CLAUDE.md -> commands -> hooks -> MCP -> skills |
+| [Project Setup](workflows/project-setup.md) | AGENTS.md -> task skills -> hooks -> MCP -> convention skills |
 
 ---
 
-## CLAUDE.md Templates
+## AGENTS.md Templates
 
-Copy to your project root as `CLAUDE.md`.
+Copy to your project root as `AGENTS.md`. For Claude Code, see [which file name](agents-md/README.md#which-file-name).
 
 | Template | Best For |
 |----------|----------|
-| [Starter](claude-md/starter.md) | Solo projects, ~60 lines |
-| [Team Project](claude-md/team-project.md) | Team conventions, ~180 lines |
-| [Monorepo](claude-md/monorepo.md) | Multi-package workspaces, ~210 lines |
-
----
-
-## Install as Plugins
-
-Inside Claude Code:
-
-```text
-/plugin marketplace add Sagargupta16/claude-code-recipes
-/plugin install recipe-commands@claude-code-recipes
-/plugin install recipe-agents@claude-code-recipes
-/plugin install recipe-skills@claude-code-recipes
-/plugin install recipe-hooks@claude-code-recipes
-/plugin install recipe-guards@claude-code-recipes
-```
-
-Plugin components are namespaced: `/code-review` becomes `/recipe-commands:code-review`.
-
----
-
-## Quick Install - Everything at Once
-
-```bash
-# Clone the recipes
-git clone https://github.com/Sagargupta16/claude-code-recipes.git /tmp/recipes
-
-# Commands
-mkdir -p .claude/commands
-cp /tmp/recipes/commands/*.md .claude/commands/
-rm -f .claude/commands/README.md
-
-# Subagents
-mkdir -p .claude/agents
-cp /tmp/recipes/subagents/*.md .claude/agents/
-rm -f .claude/agents/README.md
-
-# Skills
-mkdir -p .claude/skills
-cp -r /tmp/recipes/skills/react-patterns .claude/skills/
-cp -r /tmp/recipes/skills/api-design .claude/skills/
-cp -r /tmp/recipes/skills/git-workflow .claude/skills/
-cp -r /tmp/recipes/skills/testing-strategy .claude/skills/
-cp -r /tmp/recipes/skills/typescript-strict .claude/skills/
-
-# Hooks
-mkdir -p .claude/hooks
-cp /tmp/recipes/hooks/*.sh .claude/hooks/
-chmod +x .claude/hooks/*.sh
-
-# CLAUDE.md (pick one template)
-cp /tmp/recipes/claude-md/starter.md CLAUDE.md
-
-# Clean up
-rm -rf /tmp/recipes
-```
+| [Starter](agents-md/starter.md) | Solo projects, ~60 lines |
+| [Team Project](agents-md/team-project.md) | Team conventions, ~180 lines |
+| [Monorepo](agents-md/monorepo.md) | Multi-package workspaces, ~210 lines |

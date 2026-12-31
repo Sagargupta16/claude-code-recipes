@@ -1,122 +1,190 @@
-# Claude Code Recipes
+# Agent Recipes
 
-[![CI](https://github.com/Sagargupta16/claude-code-recipes/actions/workflows/ci.yml/badge.svg)](https://github.com/Sagargupta16/claude-code-recipes/actions/workflows/ci.yml)
+[![CI](https://github.com/Sagargupta16/agent-recipes/actions/workflows/ci.yml/badge.svg)](https://github.com/Sagargupta16/agent-recipes/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **49 copy-paste recipes** for Claude Code - commands, subagents, hooks, skills, and MCP configs that work out of the box. Install them as plugins in two commands, or copy the files you want.
+> **66 copy-paste recipes** for AI coding agents. 32 of them are developer tasks that work in Claude Code, Codex, Grok Build (formerly Cursor), GitHub Copilot or any agent you can paste a prompt into. The rest set the agent up: subagents, hooks, convention skills, MCP servers, workflows and AGENTS.md templates.
 
-Stop configuring from scratch. Drop these recipes into your `.claude/` folder and start building.
+```bash
+npx skills add Sagargupta16/agent-recipes
+```
 
-Something installed but silent? Claude Code config fails quietly, so start at [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+That one line asks which skills and which agents you want. Nothing else to configure.
+
+Installed something and it stays silent? Agent config fails quietly, so start at [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ---
 
-## Install as Plugins
+## What Works Where
 
-The repo is also a Claude Code plugin marketplace. Inside Claude Code:
+| Recipe type | Claude Code | Codex | Grok Build (Cursor) | GitHub Copilot | Other agents |
+|-------------|-------------|-------|--------|----------------|--------------|
+| [Task recipes](#task-recipes-32) and [convention skills](#convention-skills-5) | `.claude/skills/` | `.agents/skills/` | `.agents/skills/` or `.cursor/skills/` | `.agents/skills/` or `.github/skills/` | `npx skills add` knows many more; or paste the prompt |
+| [AGENTS.md templates](#agentsmd-templates-3) | Yes, see [the note](agents-md/README.md#which-file-name) | Yes | Yes | Yes | Most agents read `AGENTS.md` |
+| [Subagents](#subagents-9) | `.claude/agents/` | Other format (TOML) | `.cursor/agents/`, reads `.claude/agents/` too | `.github/agents/` | Paste the text as the role |
+| [Hooks](#hooks-7) | `.claude/settings.json` | The command guard only, in `.codex/hooks.json` | Reads `.claude/settings.json` | Reads `.claude/settings.json` | No |
+| [MCP configs](#mcp-configs-5) | `.mcp.json` | `config.toml`, other format | `mcp.json` | `.mcp.json` (Copilot CLI) | Same server, the agent's own file |
 
-```text
-/plugin marketplace add Sagargupta16/claude-code-recipes
-/plugin install recipe-commands@claude-code-recipes
+The Claude Code column is tested here, on every pull request where a script can do it. In Codex, the `commit-message` skill was run once from `.agents/skills/` (Codex 0.169.1, 2026-12-31): it loaded by itself and followed the recipe. Everything else in the other columns comes from each tool's own documentation, read on 2026-12-31: [Codex](https://learn.chatgpt.com/docs/build-skills), [Grok Build](https://docs.grok.com/build/agents-window/skills), [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/agent-skills). Grok Build is the new name of Cursor, and its folders are still called `.cursor/`. If one is wrong, [open an issue](https://github.com/Sagargupta16/agent-recipes/issues).
+
+---
+
+## Install
+
+### As skills, in any agent
+
+Every task recipe is also an [Agent Skill](https://agentskills.io) with the same name as its file. The agent reads the descriptions and loads the right one when your request fits, or you call it by name (`/pr-review` in Claude Code).
+
+```bash
+# Pick skills and agents from a list
+npx skills add Sagargupta16/agent-recipes
+
+# See what is in the repo, then take one
+npx skills add Sagargupta16/agent-recipes --list
+npx skills add Sagargupta16/agent-recipes --skill secret-scanner
 ```
 
-On Claude Code 2.1.275 or later, one line does both:
+### As Claude Code plugins
+
+The repo is its own plugin marketplace. In Claude Code 2.1.275 or later, one line adds it and installs a plugin:
 
 ```text
-/plugin install recipe-commands --marketplace Sagargupta16/claude-code-recipes
+/plugin install agent-recipes --marketplace Sagargupta16/agent-recipes
 ```
 
-Each plugin is one recipe type, so you take only what fits:
+On an older version:
+
+```text
+/plugin marketplace add Sagargupta16/agent-recipes
+/plugin install agent-recipes@agent-recipes
+```
 
 | Plugin | Installs | Know before you install |
 |--------|----------|-------------------------|
-| `recipe-commands` | The 15 [commands](#commands-15-recipes), as `/recipe-commands:code-review` and so on | `/check-all-prs`, `/audit-repos` and `/update-status` assume the `gh` CLI |
-| `recipe-agents` | The 9 [subagents](#subagents-9-recipes) | Generic, no stack assumptions |
-| `recipe-skills` | The 5 [skills](#skills-5-recipes) | Stack-specific: React, TypeScript, REST. Skip it if that is not your stack |
+| `agent-recipes` | The 32 [task recipes](#task-recipes-32), as `/agent-recipes:pr-review` and so on | Their descriptions add about 3,500 tokens to every session. If you need only a few, take those with `npx skills`. Three use the `gh` CLI: `multi-repo-pr-check`, `repo-health-audit`, `status-dashboard` |
+| `recipe-agents` | The 9 [subagents](#subagents-9) | Generic, no stack assumptions |
+| `recipe-skills` | The 5 [convention skills](#convention-skills-5) | Stack-specific: React, TypeScript, REST. Skip it if that is not your stack |
 | `recipe-hooks` | Lint on `git commit`, tests on `git push`, format on edit, desktop notification | Needs `jq`. Blocks a commit or push when your own linter or test suite fails |
 | `recipe-guards` | [Dangerous command guard](hooks/block-dangerous-commands.sh) and [secret scan](hooks/secret-scan.sh) | Needs `jq`. Safe to add to any project |
 
-[scripts/build_marketplace.py](scripts/build_marketplace.py) generates [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) from the files on disk, and CI fails if the two drift, so a new recipe cannot miss the plugins. CI also runs `claude plugin validate --strict` on it. MCP configs and CLAUDE.md templates stay copy-paste: they need your own connection strings and project details.
+### As a plain prompt
 
----
+Open a recipe, copy the fenced block under `## The Prompt` and paste it into the chat. On a command line, let the script take the block out, so the agent does not read the worked example as an instruction:
 
-## How to Use
-
-1. Browse the recipe catalog below
-2. Copy the file you need
-3. Paste it into your project's `.claude/` directory:
-   - Commands go in `.claude/commands/`
-   - Subagents go in `.claude/agents/`
-   - Skills go in `.claude/skills/`
-   - Hooks go in `.claude/settings.json`
-   - MCP configs go in `.mcp.json`
-4. Use it immediately - every recipe works out of the box
-
----
-
-## Where Each Recipe Plugs In
-
-Every recipe type hooks into a different point of a Claude Code session. Knowing which one fires when is most of the debugging when a recipe stays silent.
-
-```mermaid
-flowchart TD
-    subgraph start["Session start"]
-        CM[CLAUDE.md<br/>templates] --> CTX[Session context]
-        MCP[.mcp.json<br/>MCP configs] --> TOOLS[Extra tools]
-        SK[.claude/skills<br/>skill descriptions] --> CTX
-    end
-    U[You type a prompt<br/>or /command] --> CMD[.claude/commands<br/>prompt + model]
-    CMD --> LOOP((Agent loop))
-    CTX --> LOOP
-    TOOLS --> LOOP
-    LOOP -- delegates --> AG[.claude/agents<br/>subagent with scoped tools]
-    LOOP -- loads on match --> SK
-    LOOP -- tool call --> PRE{PreToolUse hook}
-    PRE -- exit 2 blocks --> LOOP
-    PRE -- allowed --> RUN[Bash / Edit / Write]
-    RUN --> POST[PostToolUse hook<br/>format the edited file]
-    POST --> LOOP
-    LOOP -- waiting on you --> NOTE[Notification hook]
+```bash
+claude -p "$(bash scripts/extract-prompt.sh recipes/code-review/pr-review.md)"
+codex exec "$(bash scripts/extract-prompt.sh recipes/code-review/pr-review.md)"
 ```
 
-| Recipe type | Loaded | Scope it controls |
-|-------------|--------|-------------------|
-| CLAUDE.md template | Every session start | Project conventions Claude always sees |
-| MCP config | Session start, one process or remote endpoint per server | Extra tools (GitHub, Postgres, docs lookup) |
-| Skill | Description at start, body only when the task matches | Domain knowledge without paying for it on every turn |
-| Command | When you type `/name` | One reusable prompt, pinned to a model |
-| Subagent | When the main loop delegates | A separate context window with its own tool allowlist |
-| Hook | On a lifecycle event (`PreToolUse`, `PostToolUse`, `Notification`, `Stop`) | Deterministic checks that do not depend on the model remembering |
-| Workflow | Read by you | Which of the above to chain, in which permission mode |
+### By copying files
+
+```bash
+git clone https://github.com/Sagargupta16/agent-recipes.git
+
+mkdir -p .claude/skills .claude/agents
+cp -r agent-recipes/skills/pr-review .claude/skills/
+cp agent-recipes/subagents/researcher.md .claude/agents/
+```
+
+For another agent, use its folder from [the table above](#what-works-where).
 
 ---
 
-## Recipe Catalog
+## Task Recipes (32)
 
-### Commands (15 recipes)
+One file per task: when to use it, the prompt, a worked example and how to adapt it. The prompt is the same in every agent.
 
-Drop these into `.claude/commands/` and use them with `/command-name`.
+### Code Review
 
-| Recipe | What It Does | Model | Link |
-|--------|-------------|:-----:|------|
-| `/code-review` | Review staged changes for bugs, style, and security | sonnet | [code-review.md](commands/code-review.md) |
-| `/pr-description` | Generate PR title + description from branch diff | haiku | [pr-description.md](commands/pr-description.md) |
-| `/commit-message` | Generate conventional commit message | haiku | [commit-message.md](commands/commit-message.md) |
-| `/refactor` | Plan and execute a refactoring with safety checks | sonnet | [refactor.md](commands/refactor.md) |
-| `/test-gen` | Generate tests for a file or function | sonnet | [test-gen.md](commands/test-gen.md) |
-| `/doc-gen` | Generate documentation for code | haiku | [doc-gen.md](commands/doc-gen.md) |
-| `/debug` | Systematic debugging: reproduce, isolate, fix, verify | opus | [debug.md](commands/debug.md) |
-| `/migrate` | Migrate between framework versions or languages | opus | [migrate.md](commands/migrate.md) |
-| `/security-audit` | Scan for OWASP Top 10 vulnerabilities | sonnet | [security-audit.md](commands/security-audit.md) |
-| `/performance-audit` | Find performance bottlenecks | sonnet | [performance-audit.md](commands/performance-audit.md) |
-| `/api-gen` | Generate REST endpoints from a spec | sonnet | [api-gen.md](commands/api-gen.md) |
-| `/component-gen` | Generate React/Vue components from description | sonnet | [component-gen.md](commands/component-gen.md) |
-| `/check-all-prs` | Check all open PRs across your GitHub repos | haiku | [check-all-prs.md](commands/check-all-prs.md) |
-| `/audit-repos` | Audit all repos for health, hygiene, and security | sonnet | [audit-repos.md](commands/audit-repos.md) |
-| `/update-status` | Refresh a STATUS.md dashboard with live GitHub data | sonnet | [update-status.md](commands/update-status.md) |
+| Recipe | Description |
+|--------|-------------|
+| [PR Review](recipes/code-review/pr-review.md) | Review a pull request, a branch or your staged changes for bugs, security, performance and style |
+| [Architecture Review](recipes/code-review/architecture-review.md) | High-level codebase architecture analysis and recommendations |
+| [Dependency Audit](recipes/code-review/dependency-audit.md) | Check for outdated, vulnerable, or unnecessary dependencies |
+| [Performance Review](recipes/code-review/performance-review.md) | Identify performance bottlenecks and optimization opportunities, backend and frontend |
+| [Multi-Repo PR Check](recipes/code-review/multi-repo-pr-check.md) | Check all your open PRs across multiple repos in parallel |
 
-### Subagents (9 recipes)
+### Coding
 
-Drop these into `.claude/agents/` for specialized delegation.
+| Recipe | Description |
+|--------|-------------|
+| [Root Cause Debug](recipes/coding/root-cause-debug.md) | Find the cause of a bug from evidence, fix it with the smallest change, prove it with a test |
+| [Refactor](recipes/coding/refactor.md) | Restructure code in small steps, with a plan you approve and passing tests after each step |
+| [API Endpoint Generator](recipes/coding/api-endpoint-generator.md) | Add REST endpoints in the style the project already uses, with validation and tests |
+| [UI Component Generator](recipes/coding/ui-component-generator.md) | Build a React, Vue or Svelte component with every state, keyboard support and tests |
+
+### Testing
+
+| Recipe | Description |
+|--------|-------------|
+| [Generate Unit Tests](recipes/testing/generate-unit-tests.md) | Write unit tests for uncovered functions, run them, and report the bugs they find |
+| [E2E Test Writer](recipes/testing/e2e-test-writer.md) | Generate end-to-end tests from user stories |
+| [Coverage Gap Finder](recipes/testing/coverage-gap-finder.md) | Find untested code paths and edge cases |
+
+### Git and Repos
+
+| Recipe | Description |
+|--------|-------------|
+| [Commit Message](recipes/git/commit-message.md) | Write a conventional commit message from the staged changes, with the reason for the change |
+| [PR Description](recipes/git/pr-description.md) | Write a pull request title and description from the branch diff, in the repo's own template |
+| [Repo Health Audit](recipes/git/repo-health-audit.md) | Check every GitHub repo you own for failing CI, open alerts, missing files and staleness |
+| [Status Dashboard](recipes/git/status-dashboard.md) | Refresh a STATUS.md with live GitHub data, without touching the notes written by hand |
+
+### Documentation
+
+| Recipe | Description |
+|--------|-------------|
+| [README Generator](recipes/documentation/readme-generator.md) | Generate comprehensive README from repo analysis |
+| [API Docs Generator](recipes/documentation/api-docs-generator.md) | Generate OpenAPI/Swagger docs from code |
+| [Docstring Writer](recipes/documentation/docstring-writer.md) | Add doc comments to public functions and types, only where they tell the reader something |
+| [Changelog Writer](recipes/documentation/changelog-writer.md) | Generate changelog from git commits |
+
+### Migrations
+
+| Recipe | Description |
+|--------|-------------|
+| [Framework Migration](recipes/migrations/framework-migration.md) | Move a project to a new major version or another framework, in steps that keep it running |
+| [Upgrade Dependencies](recipes/migrations/upgrade-dependencies.md) | Safely upgrade all project dependencies with automated testing |
+| [JavaScript to TypeScript](recipes/migrations/js-to-ts.md) | Migrate JS files to TypeScript with proper types |
+| [React Class to Hooks](recipes/migrations/class-to-hooks.md) | Convert React class components to functional + hooks |
+| [CJS to ESM](recipes/migrations/cjs-to-esm.md) | Convert CommonJS requires to ES module imports |
+
+### Security
+
+| Recipe | Description |
+|--------|-------------|
+| [Secret Scanner](recipes/security/secret-scanner.md) | Find hardcoded secrets, keys, and credentials |
+| [OWASP Top 10 Audit](recipes/security/owasp-audit.md) | Check code against OWASP Top 10 vulnerabilities |
+| [Input Validation](recipes/security/input-validation.md) | Add input validation and sanitization to API endpoints |
+
+### DevOps
+
+| Recipe | Description |
+|--------|-------------|
+| [Dockerfile Generator](recipes/devops/dockerfile-generator.md) | Generate optimized multi-stage Dockerfiles |
+| [CI/CD Pipeline](recipes/devops/ci-cd-pipeline.md) | Generate GitHub Actions / GitLab CI from project analysis |
+| [Monitoring Setup](recipes/devops/monitoring-setup.md) | Add health checks, metrics, and alerting |
+| [Background Deploy Monitor](recipes/devops/background-deploy-monitor.md) | Monitor a deployment in the background while continuing other work |
+
+### Chaining them
+
+Each recipe does one thing. For a bigger job, run the first and hand its report to the second:
+
+- [Coverage Gap Finder](recipes/testing/coverage-gap-finder.md), then [Generate Unit Tests](recipes/testing/generate-unit-tests.md) for the gaps it named
+- [Secret Scanner](recipes/security/secret-scanner.md) first, then [OWASP Top 10 Audit](recipes/security/owasp-audit.md) on the rest
+- [Dependency Audit](recipes/code-review/dependency-audit.md) for the licenses and the maintenance state, then [Upgrade Dependencies](recipes/migrations/upgrade-dependencies.md) to move the versions
+- [Architecture Review](recipes/code-review/architecture-review.md) before any migration, so the code lands in the structure you want
+- [Root Cause Debug](recipes/coding/root-cause-debug.md), then [Commit Message](recipes/git/commit-message.md) and [PR Description](recipes/git/pr-description.md)
+
+---
+
+## Agent Setup
+
+These recipes change how the agent works. They are written in Claude Code's format. [What Works Where](#what-works-where) says what other agents can read.
+
+### Subagents (9)
+
+A subagent works in its own context with its own list of tools. Drop these into `.claude/agents/`.
 
 | Recipe | Specialty | Model | Link |
 |--------|----------|:-----:|------|
@@ -130,23 +198,23 @@ Drop these into `.claude/agents/` for specialized delegation.
 | Tech Writer | Documentation, README, API docs | haiku | [tech-writer.md](subagents/tech-writer.md) |
 | Database Architect | Schema design, migrations, query optimization | sonnet | [database-architect.md](subagents/database-architect.md) |
 
-### Hooks (7 recipes)
+### Hooks (7)
 
-Event-triggered scripts for automation.
+Scripts that run on an event, whether the model remembers them or not.
 
 | Recipe | Trigger | What It Does | Link |
 |--------|---------|-------------|------|
 | Pre-commit Lint | Before `git commit` | Run linter and block if errors | [pre-commit-lint.sh](hooks/pre-commit-lint.sh) |
-| Post-edit Format | After Claude edits a file | Auto-format with Prettier/Black | [post-edit-format.sh](hooks/post-edit-format.sh) |
+| Post-edit Format | After the agent edits a file | Auto-format with Prettier/Black | [post-edit-format.sh](hooks/post-edit-format.sh) |
 | Pre-push Test | Before `git push` | Run test suite and block if failing | [pre-push-test.sh](hooks/pre-push-test.sh) |
 | Notification | On task completion | Desktop notification when done | [notification.sh](hooks/notification.sh) |
 | Dangerous Command Guard | Before any Bash command | Block `rm -rf /`, force push, `curl \| sh`, `DROP TABLE` | [block-dangerous-commands.sh](hooks/block-dangerous-commands.sh) |
-| Secret Scan | Before Claude edits a file | Block writing an API key, token or private key | [secret-scan.sh](hooks/secret-scan.sh) |
+| Secret Scan | Before the agent edits a file | Block writing an API key, token or private key | [secret-scan.sh](hooks/secret-scan.sh) |
 | Settings Example | -- | Hook configuration for settings.json | [settings-hook-examples.json](hooks/settings-hook-examples.json) |
 
-### Skills (5 recipes)
+### Convention Skills (5)
 
-Reusable knowledge modules - drop the folder into `.claude/skills/`.
+Knowledge instead of a task: how code should look in one area. They load when the work touches that area.
 
 | Recipe | Domain | Link |
 |--------|--------|------|
@@ -156,9 +224,9 @@ Reusable knowledge modules - drop the folder into `.claude/skills/`.
 | Testing Strategy | What to test, how to structure tests | [testing-strategy/](skills/testing-strategy/) |
 | TypeScript Strict | Strict mode patterns, type utilities | [typescript-strict/](skills/typescript-strict/) |
 
-### MCP Configs (5 recipes)
+### MCP Configs (5)
 
-Model Context Protocol server configurations for `.mcp.json`.
+Model Context Protocol servers. The servers work with any MCP client; the files are in the `.mcp.json` format.
 
 | Recipe | What It Connects | Link |
 |--------|-----------------|------|
@@ -168,9 +236,9 @@ Model Context Protocol server configurations for `.mcp.json`.
 | Memory | Persistent knowledge graph | [memory.json](mcp-configs/memory.json) |
 | Context7 | Library documentation lookup | [context7.json](mcp-configs/context7.json) |
 
-### Workflows (5 recipes)
+### Workflows (5)
 
-End-to-end guides combining multiple recipes.
+Guides that chain several recipes. The steps fit any agent; the permission modes they name are Claude Code's.
 
 | Recipe | Scenario | Link |
 |--------|----------|------|
@@ -178,33 +246,72 @@ End-to-end guides combining multiple recipes.
 | Bug Fix | Reproduce, isolate, fix, verify, commit | [bug-fix.md](workflows/bug-fix.md) |
 | Code Migration | Audit, plan, migrate, test, validate | [code-migration.md](workflows/code-migration.md) |
 | PR Review Cycle | Review, request changes, iterate, approve | [pr-review-cycle.md](workflows/pr-review-cycle.md) |
-| Project Setup | Configure Claude Code for a new project | [project-setup.md](workflows/project-setup.md) |
+| Project Setup | Set up an agent for a new project | [project-setup.md](workflows/project-setup.md) |
 
-### CLAUDE.md Templates (3 recipes)
+### AGENTS.md Templates (3)
 
-Optimized project configuration templates.
+`AGENTS.md` holds what an agent should know about your project. Copy one to the project root and fill it in.
 
 | Recipe | Best For | Link |
 |--------|----------|------|
-| Starter | Solo projects, quick setup | [starter.md](claude-md/starter.md) |
-| Team Project | Team conventions, CI/CD | [team-project.md](claude-md/team-project.md) |
-| Monorepo | Multi-package workspaces | [monorepo.md](claude-md/monorepo.md) |
+| Starter | Solo projects, quick setup | [starter.md](agents-md/starter.md) |
+| Team Project | Team conventions, CI/CD | [team-project.md](agents-md/team-project.md) |
+| Monorepo | Multi-package workspaces | [monorepo.md](agents-md/monorepo.md) |
 
 ---
 
-## Quick Reference
+## Where Each Recipe Plugs In
 
-See the [cheatsheet](cheatsheet.md) for a one-page summary, and [TROUBLESHOOTING.md](TROUBLESHOOTING.md) when a recipe is installed but does nothing.
+Each type acts at another point of a session. Knowing which one acts when is most of the work when something stays silent.
+
+```mermaid
+flowchart TD
+    subgraph start["Session start"]
+        AM[AGENTS.md] --> CTX[Session context]
+        SD[Skill names and descriptions] --> CTX
+        MCP[MCP servers] --> TOOLS[Extra tools]
+    end
+    U[You ask for something<br/>or type /skill-name] --> LOOP((Agent loop))
+    CTX --> LOOP
+    TOOLS --> LOOP
+    LOOP -- request fits a description --> SK[Task recipe or<br/>convention skill]
+    SK --> LOOP
+    LOOP -- delegates --> AG[Subagent<br/>own context, own tools]
+    AG --> LOOP
+    LOOP -- tool call --> PRE{PreToolUse hook}
+    PRE -- exit 2 blocks --> LOOP
+    PRE -- allowed --> RUN[Bash / Edit / Write]
+    RUN --> POST[PostToolUse hook<br/>format the edited file]
+    POST --> LOOP
+    LOOP -- waiting on you --> NOTE[Notification hook]
+```
+
+| Recipe type | Loaded | What it controls |
+|-------------|--------|------------------|
+| AGENTS.md | Every session start | Project facts and rules the agent always sees |
+| MCP config | Session start, one process or remote endpoint per server | Extra tools (GitHub, Postgres, docs lookup) |
+| Task recipe or convention skill | Description at start, body only when the task fits or you type its name | A task or a convention without paying for it on every turn |
+| Subagent | When the main loop delegates | A separate context window with its own tool list |
+| Hook | On an event (`PreToolUse`, `PostToolUse`, `Notification`, `Stop`) | Checks that do not depend on the model remembering |
+| Workflow | Read by you | Which of the above to chain, and in which order |
+
+See the [cheatsheet](cheatsheet.md) for a one-page summary.
 
 ---
 
-## Verifying a Recipe
+## How the Recipes Are Checked
 
-Every recipe in this repo is checked on each push and pull request: frontmatter validity, the hook config schema, JSON parsing, `shellcheck`, working links, that the recipe counts above match the files on disk, and that the plugin marketplace matches the recipes.
+Every pull request runs these checks:
 
-The hooks are also tested for what they do, not only for how they are written. [scripts/test-hooks.sh](scripts/test-hooks.sh) replays hook payloads against every script and asserts the exit code and stderr Claude would see: 77 checks, run on Ubuntu, macOS and Windows. Linters, test runners and notifiers are stubbed on `PATH`, so a case can force a lint failure or a hostile notification message without installing anything. Restore the 1.1.0 `notification.sh` or `pre-push-test.sh` and the suite fails on the injection case and the pytest-exit-5 case.
+- **Format**: each task recipe has the same sections in the same order and a row in this file. Subagent, skill and hook config fields are the ones the tools read.
+- **Skills**: `skills/` matches `recipes/`, and names and lengths stay inside the [Agent Skills spec](https://agentskills.io/specification).
+- **Hooks**: [scripts/test-hooks.sh](scripts/test-hooks.sh) sends payloads to every hook and checks the exit code and the message. 77 checks, on Ubuntu, macOS and Windows.
+- **Numbers and links**: the counts on this page match the files, and links answer.
+- **Plugins**: `marketplace.json` matches the files and passes `claude plugin validate --strict`.
 
-Run the same checks yourself:
+Whether a prompt gives good results is checked by people: [CONTRIBUTING.md](CONTRIBUTING.md) asks for a run in a real agent.
+
+Run the checks yourself:
 
 ```bash
 bash scripts/validate-recipes.sh
@@ -213,46 +320,15 @@ bash scripts/test-hooks.sh
 
 ---
 
-## Installation
+## Moved From claude-code-recipes or agent-recipes
 
-### One recipe at a time
-
-```bash
-# Copy a command
-cp claude-code-recipes/commands/code-review.md .claude/commands/
-
-# Copy a subagent
-cp claude-code-recipes/subagents/researcher.md .claude/agents/
-
-# Copy a skill
-cp -r claude-code-recipes/skills/react-patterns .claude/skills/
-```
-
-### All recipes at once
-
-```bash
-# Clone and copy everything
-git clone https://github.com/Sagargupta16/claude-code-recipes.git /tmp/recipes
-mkdir -p .claude/commands .claude/agents .claude/skills
-cp /tmp/recipes/commands/*.md .claude/commands/
-rm -f .claude/commands/README.md
-cp /tmp/recipes/subagents/*.md .claude/agents/
-rm -f .claude/agents/README.md
-cp -r /tmp/recipes/skills/* .claude/skills/
-rm -f .claude/skills/README.md
-```
+This repo is both of them, joined in 2.0.0. The recipes and skills of `agent-recipes` kept their paths and names. The slash commands of `claude-code-recipes` became task recipes, so they work outside Claude Code too, and some have a new name. [CHANGELOG.md](CHANGELOG.md) has the full list.
 
 ---
 
 ## Contributing
 
-We welcome recipe contributions! See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-Ways to contribute:
-- **Add a recipe**: Commands, subagents, skills, hooks, or MCP configs
-- **Improve existing recipes**: Better prompts, additional edge cases
-- **Add a workflow**: End-to-end guides for common scenarios
-- **Report issues**: Recipes that don't work as expected
+Recipes are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the format for each type and the checks to run. For an idea without the time to write it, use the [recipe request form](https://github.com/Sagargupta16/agent-recipes/issues/new?template=recipe-request.yml); [open requests](https://github.com/Sagargupta16/agent-recipes/issues) are free to take.
 
 ---
 
@@ -261,12 +337,11 @@ Ways to contribute:
 | Repo | What It Is | Why You'd Want It |
 |------|-----------|-------------------|
 | [claude-cost-optimizer](https://github.com/Sagargupta16/claude-cost-optimizer) | Strategies, benchmarks, copy-paste configs, and interactive tools for cutting Claude Code costs | Once the recipes here are installed, this is how you keep the bill down |
-| [agent-recipes](https://github.com/Sagargupta16/agent-recipes) | Copy-paste AI agent workflows for real-world dev tasks - code review, testing, security scanning, DevOps automation | The same idea one layer up: whole workflows rather than single config files |
-| [claude-skills](https://github.com/Sagargupta16/claude-skills) | Custom Claude Code plugin marketplace with skills for FARM stack, open source contributions, repo maintenance, and portfolio management | Install skills as a versioned plugin instead of copying folders |
+| [claude-skills](https://github.com/Sagargupta16/claude-skills) | Custom Claude Code plugin marketplace with skills for FARM stack, open source contributions, repo maintenance, and portfolio management | Bigger skills with scripts, each as its own plugin |
 | [awesome-mcp-servers](https://github.com/Sagargupta16/awesome-mcp-servers) | A curated list of MCP (Model Context Protocol) servers, tools, frameworks, and resources | Where to look when the five [MCP configs](mcp-configs/) here are not the server you need |
-| [ai-git-hooks](https://github.com/Sagargupta16/ai-git-hooks) | AI-powered git hooks - auto-review diffs, generate commit messages, scan for secrets. Supports Claude, OpenAI, and Ollama | Git-side counterpart to the [hooks](hooks/) here, which are Claude-Code-side |
-| [skillcheck](https://github.com/Sagargupta16/skillcheck) | Conformance suite for Agent Skills: lint SKILL.md against the spec, run against real agent runtimes, publish a compatibility matrix | Validate a SKILL.md you write from the [skills](skills/) templates |
-| [craftsmanship](https://github.com/Sagargupta16/craftsmanship) | Skills that encode engineering discipline -- plan, guard, verify, review, audit, ship | Process skills, where the ones here are stack-specific |
+| [ai-git-hooks](https://github.com/Sagargupta16/ai-git-hooks) | AI-powered git hooks - auto-review diffs, generate commit messages, scan for secrets. Supports Claude, OpenAI, and Ollama | Runs in git itself, where the [hooks](hooks/) here run in the agent |
+| [skillcheck](https://github.com/Sagargupta16/skillcheck) | Conformance suite for Agent Skills: lint SKILL.md against the spec, run against real agent runtimes, publish a compatibility matrix | Check a SKILL.md you write yourself |
+| [craftsmanship](https://github.com/Sagargupta16/craftsmanship) | Skills that encode engineering discipline -- plan, guard, verify, review, audit, ship | Process skills, where the ones here are single tasks |
 | [mcp-toolkit](https://github.com/Sagargupta16/mcp-toolkit) | TypeScript middleware toolkit for MCP servers - authentication, caching, rate limiting, CORS, logging (beta) | For when you move from configuring MCP servers to writing one |
 | [shanraisshan/claude-code-best-practice](https://github.com/shanraisshan/claude-code-best-practice) | Best practices documentation | Third-party reading on how to use Claude Code well |
 

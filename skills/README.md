@@ -1,26 +1,33 @@
 # Skills
 
-> Reusable knowledge modules that teach Claude your team's conventions and best practices.
+> Two kinds of [Agent Skills](https://agentskills.io): 32 tasks, generated from the recipes, and 5 sets of conventions, written by hand.
 
-Skills are `SKILL.md` files placed in `.claude/skills/` directories. When Claude detects a relevant skill, it reads the file and follows the conventions defined within. Think of skills as persistent context that shapes how Claude writes code for your project.
+A skill is a folder with a `SKILL.md`. An agent reads the `description` of every installed skill at the start, and the rest of the file only when your request fits it.
+
+| Kind | Where it comes from | Example |
+|------|---------------------|---------|
+| Task skill | Generated from [recipes/](../recipes/) by `bash scripts/build-skills.sh`. Never edit these: change the recipe | [pr-review](pr-review/), [root-cause-debug](root-cause-debug/) |
+| Convention skill | Written here by hand | The five [below](#convention-skills) |
+
+The [task catalog](../README.md#task-recipes-32) lists all 32. The rest of this page is about convention skills.
 
 ---
 
 ## How Skills Work
 
-1. You place a `SKILL.md` file in a subdirectory of `.claude/skills/`, with a `description` in its frontmatter
-2. Claude discovers the skill when working on related tasks, matching your request against that description
+1. You place a `SKILL.md` file in a subdirectory of the agent's skills folder, with a `description` in its frontmatter
+2. The agent finds the skill when it works on a related task, by matching your request against that description
 3. The skill content is loaded as additional context
-4. Claude follows the conventions and patterns defined in the skill
+4. The agent follows the conventions and patterns defined in the skill
 
-Skills are passive -- they provide knowledge, not commands. They answer questions like:
+Convention skills are passive: they give knowledge, not a task. They answer questions like:
 - "How should I structure React components in this project?"
 - "What git commit format does this team use?"
 - "What testing patterns should I follow?"
 
 ---
 
-## Available Skills
+## Convention Skills
 
 | Skill | Domain | What It Covers |
 |-------|--------|---------------|
@@ -34,24 +41,29 @@ Skills are passive -- they provide knowledge, not commands. They answer question
 
 ## Installation
 
-### Single skill
+### With the skills CLI
 
 ```bash
-# Copy one skill to your project
-mkdir -p .claude/skills
-cp -r claude-code-recipes/skills/react-patterns .claude/skills/
+npx skills add Sagargupta16/agent-recipes --skill react-patterns
 ```
 
-### All skills
+It asks which agents to install for and knows their folders. Leave out `--skill` to choose from all 37.
+
+### By hand
 
 ```bash
-# Copy all skills to your project
 mkdir -p .claude/skills
-cp -r claude-code-recipes/skills/* .claude/skills/
-rm -f .claude/skills/README.md
+cp -r agent-recipes/skills/react-patterns .claude/skills/
 ```
 
-The `rm` matters: this README is not a skill, and left in `.claude/skills/` it shows up as one.
+| Agent | Project folder |
+|-------|----------------|
+| Claude Code | `.claude/skills/` |
+| Codex | `.agents/skills/` |
+| Grok Build (Cursor) | `.agents/skills/` or `.cursor/skills/` |
+| GitHub Copilot | `.agents/skills/`, `.github/skills/` or `.claude/skills/` |
+
+If you copy the whole folder, remove this README afterwards (`rm -f .claude/skills/README.md`). It is not a skill, and left there it shows up as one.
 
 ---
 
@@ -98,15 +110,15 @@ Every `SKILL.md` in this directory opens with YAML frontmatter, and yours should
 ```yaml
 ---
 name: your-skill-name
-description: What this skill covers and when Claude should apply it
+description: What this skill covers and when to apply it
 ---
 ```
 
 | Field | Required | What it does |
 |-------|:--------:|--------------|
-| `description` | Recommended | Drives auto-triggering. This is the text Claude reads to decide whether the skill is relevant, so lead with the use case. Omit it and Claude falls back to the first paragraph of the body |
-| `name` | No | Display name in skill listings. Defaults to the directory name |
-| `paths` | No | Glob patterns that scope the skill, e.g. `*.ts, *.tsx`. With this set, Claude loads the skill automatically only when working on matching files |
+| `description` | Yes | Drives auto-triggering. This is the text the agent reads to decide whether the skill is relevant, so lead with the use case. Claude Code falls back to the first paragraph of the body without it; the Agent Skills spec requires it |
+| `name` | Yes | The same as the directory name. Claude Code defaults to that; the Agent Skills spec requires it |
+| `paths` | No | Claude Code only. Glob patterns that scope the skill, e.g. `*.ts, *.tsx`. With this set, Claude loads the skill automatically only when working on matching files |
 
 The opening `---` has to be the file's **first line**. Put anything above it and Claude Code treats the whole file, `---` markers included, as skill content and reads no fields at all.
 
@@ -115,7 +127,7 @@ The opening `---` has to be the file's **first line**. Put anything above it and
 ```markdown
 ---
 name: your-skill-name
-description: What this skill covers and when Claude should apply it
+description: What this skill covers and when to apply it
 ---
 
 # Skill Name

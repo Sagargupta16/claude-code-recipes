@@ -1,4 +1,4 @@
-# Contributing to Claude Code Recipes
+# Contributing to Agent Recipes
 
 Thank you for contributing! This guide explains how to add recipes, improve existing ones, and get your PR merged.
 
@@ -8,10 +8,11 @@ Thank you for contributing! This guide explains how to add recipes, improve exis
 
 | Contribution | Description |
 |-------------|-------------|
-| **New recipe** | Add a command, subagent, skill, hook, MCP config, or workflow |
+| **New recipe** | Add a task recipe, subagent, convention skill, hook, MCP config, or workflow |
 | **Improve a recipe** | Better prompts, additional edge cases, clearer instructions |
 | **Fix a bug** | Recipe that doesn't work as expected |
-| **Add a template** | New CLAUDE.md template for a specific use case |
+| **Add a template** | New AGENTS.md template for a specific use case |
+| **Try one in another agent** | Tell us whether [What Works Where](README.md#what-works-where) is right for Codex, Grok Build (Cursor), Copilot or the one you use |
 | **Documentation** | Improve README files, add examples, fix typos |
 
 ---
@@ -22,37 +23,74 @@ Thank you for contributing! This guide explains how to add recipes, improve exis
 
 | Category | Directory | File Format | Use Case |
 |----------|-----------|-------------|----------|
-| Command | `commands/` | `name.md` | Slash commands for Claude Code |
+| Task recipe | `recipes/<category>/` | `name.md` | A developer task as a prompt, for any agent |
 | Subagent | `subagents/` | `name.md` | Specialized agent definitions |
-| Skill | `skills/name/` | `SKILL.md` | Convention knowledge modules |
+| Convention skill | `skills/name/` | `SKILL.md` | How code should look in one area |
 | Hook | `hooks/` | `name.sh` | Event-triggered automation |
 | MCP Config | `mcp-configs/` | `name.json` | External tool integrations |
 | Workflow | `workflows/` | `name.md` | End-to-end development guides |
-| Template | `claude-md/` | `name.md` | CLAUDE.md templates |
+| Template | `agents-md/` | `name.md` | AGENTS.md templates |
+
+Is it something the agent should *do*? Then it is a task recipe. Is it something the agent should *know*? Then it is a convention skill.
 
 ### 2. Follow the format requirements
 
-#### Commands (`commands/*.md`)
+#### Task recipes (`recipes/<category>/name.md`)
 
-```markdown
----
-model: [haiku|sonnet|opus]
-description: One-line description shown in command list
-allowed-tools:
-  - Bash(git diff *)
----
+````markdown
+# Recipe Title
 
-[System prompt for the command]
+> One sentence: what this recipe does.
 
-$ARGUMENTS - if the command accepts input
+## When to Use
+
+- When [the situation]
+- Before [another situation]
+- Prerequisites: [what has to be there]
+
+## The Prompt
+
+```
+The whole prompt, ready to paste. Nothing else goes inside this fence.
 ```
 
-- The opening `---` must be the file's first line, or the frontmatter is read as body text
-- Must specify a model (haiku for simple tasks, sonnet for complex, opus for deep analysis). Claude Code treats `model` as optional, but every recipe here sets one so the index tables can list it, and `scripts/validate-recipes.sh` enforces that
-- Must include `$ARGUMENTS` if the command takes user input
-- Must work without any project-specific setup
-- The body is the prompt itself. Do not wrap it in a nested code fence or add "save this file as ..." instructions: the file *is* the command
-- `allowed-tools` pre-approves tools so Claude stops asking. It does not restrict anything; use `disallowed-tools` for that
+## Example
+
+### Input
+What the user gives.
+
+### Output
+What the agent answers, realistic and in full.
+
+## Customization Tips
+
+- How to adapt the prompt to another language, stack or rule
+
+## Cost
+
+Optional. A range for one run and what drives it.
+
+## Tags
+
+`tag1` `tag2`
+````
+
+- The sections come in this order. `## Cost` is the only optional one
+- The `>` line on line 3 and the When to Use bullets become the description of the skill built from the recipe. An agent reads that text to decide when to load it, so write the bullets as situations ("When ...", "Before ..."). A Prerequisites bullet is left out of the description
+- The file name is the skill name, so it is kebab-case and unique across all categories
+- The prompt works in **any** agent. Say what to do, not which product's tool to use: "search the code for callers", not "use the Grep tool". Name a command line tool only when the task needs it (`gh`, `npm audit`)
+- The prompt says what the agent must not do: change code in a review, push, delete, print a secret
+- The prompt says how the answer looks, so two runs give the same shape
+- No code fence inside the prompt: GitHub would end the block there. Indent the lines instead
+- Keep the example apart from the prompt. `scripts/extract-prompt.sh` prints only the prompt
+- Tags are lowercase, in backticks: the category plus the language, framework or concern. No difficulty tag
+
+Then build the skill. Never edit the result by hand:
+
+```bash
+bash scripts/lint-recipes.sh
+bash scripts/build-skills.sh
+```
 
 #### Subagents (`subagents/*.md`)
 
@@ -85,12 +123,12 @@ disallowedTools: Write, Edit
 - Must include structured output format
 - Should handle edge cases gracefully
 
-#### Skills (`skills/name/SKILL.md`)
+#### Convention skills (`skills/name/SKILL.md`)
 
 ```markdown
 ---
 name: skill-name
-description: What this skill covers and when Claude should apply it
+description: What this skill covers and when to apply it
 ---
 
 # Skill Name
@@ -184,13 +222,14 @@ set -euo pipefail
 ### 3. Update the index
 
 Add your recipe to:
-- The category's `README.md` file
-- The root `README.md` recipe catalog table
+- The root `README.md` catalog table, and the counts there
 - The `cheatsheet.md` quick reference
+- The folder's `README.md`, where it has one
 
-Then regenerate the plugin marketplace, which picks up new commands, subagents and skills on its own:
+Then build the skills and the plugin marketplace, which pick up new files on their own:
 
 ```bash
+bash scripts/build-skills.sh
 python scripts/build_marketplace.py
 ```
 
@@ -203,10 +242,11 @@ bash scripts/validate-recipes.sh
 bash scripts/test-hooks.sh
 ```
 
-The validator checks command, subagent, and skill frontmatter, the hook config schema, JSON validity, banned dash characters, that every link back into this repo points at a file that exists, that every hook script the settings example runs exists, that the recipe counts in `README.md` match the files on disk, and that `.claude-plugin/marketplace.json` is up to date. `test-hooks.sh` replays payloads against every hook and asserts its exit code and stderr. CI runs both, plus `shellcheck`, `claude plugin validate --strict` and a link check, on every pull request; the hook tests run on Ubuntu, macOS and Windows.
+The validator checks the format of the task recipes, that `skills/` is up to date, subagent and skill frontmatter, the hook config schema, JSON validity, banned dash characters, that every link back into this repo points at a file that exists, that every hook script the settings example runs exists, that the recipe counts in `README.md` match the files on disk, and that `.claude-plugin/marketplace.json` is up to date. `test-hooks.sh` replays payloads against every hook and asserts its exit code and stderr. CI runs both, plus `shellcheck`, `claude plugin validate --strict` and a link check, on every pull request; the hook tests run on Ubuntu, macOS and Windows.
 
 Then verify by hand that:
 
+- [ ] You ran the prompt in at least one real agent, on a real codebase, and the output was right without a second question. Name the agent and the model in the PR
 - [ ] The recipe works out of the box (no extra setup required)
 - [ ] File names use kebab-case
 - [ ] Markdown renders correctly on GitHub
@@ -233,7 +273,7 @@ docs/[description]
 Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```
-feat(commands): add database-migration command
+feat(recipes): add accessibility-audit
 fix(hooks): handle missing eslint in pre-commit
 docs(skills): add error handling examples to typescript-strict
 ```

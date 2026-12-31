@@ -3,13 +3,14 @@
 
 The repo doubles as a Claude Code plugin marketplace, so a user can run
 
-    /plugin marketplace add Sagargupta16/claude-code-recipes
-    /plugin install recipe-commands@claude-code-recipes
+    /plugin marketplace add Sagargupta16/agent-recipes
+    /plugin install agent-recipes@agent-recipes
 
 instead of copying files by hand.
 
-Each plugin's source is one recipe directory (./commands, ./subagents,
-./skills, ./hooks), and the entry lists that directory's files by name. Two
+Each plugin's source is one directory (./skills, ./subagents, ./hooks), and the
+entry lists that directory's files by name. skills/ feeds two plugins: the task
+skills generated from recipes/, and the convention skills written by hand. Two
 layouts were tried first and rejected, both checked against the
 `claude --debug-file` load log on Claude Code 2.1.295:
 
@@ -18,7 +19,7 @@ layouts were tried first and rejected, both checked against the
     plugin also pulled in all five skills.
   - Default folder scans (no lists). The recipe directories keep their
     copy-paste layout, with subagents/ rather than agents/ and a README.md in
-    every directory, so a scan would load each README as a command.
+    every directory, so a scan would load each README as an agent.
 
 Listing files explicitly means a directory's README.md is never loaded.
 
@@ -41,7 +42,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / ".claude-plugin" / "marketplace.json"
-REPO = "https://github.com/Sagargupta16/claude-code-recipes"
+REPO = "https://github.com/Sagargupta16/agent-recipes"
+GENERATED = "<!-- Generated from recipes/"
 AUTHOR = {"name": "Sagar Gupta", "url": "https://github.com/Sagargupta16"}
 
 
@@ -62,8 +64,13 @@ def recipe_files(directory: str) -> list[str]:
     ]
 
 
-def skill_dirs() -> list[str]:
-    return [f"./{p.parent.name}" for p in sorted((ROOT / "skills").glob("*/SKILL.md"))]
+def skill_dirs(generated: bool) -> list[str]:
+    """Skills built from recipes/ (generated=True) or written by hand."""
+    return [
+        f"./{p.parent.name}"
+        for p in sorted((ROOT / "skills").glob("*/SKILL.md"))
+        if (GENERATED in p.read_text(encoding="utf-8")) == generated
+    ]
 
 
 def hook(script: str, **extra: str) -> dict:
@@ -80,9 +87,9 @@ def hook(script: str, **extra: str) -> dict:
 
 def build() -> dict:
     version = changelog_version()
-    commands = recipe_files("commands")
+    tasks = skill_dirs(generated=True)
+    conventions = skill_dirs(generated=False)
     agents = recipe_files("subagents")
-    skills = skill_dirs()
 
     common = {
         "version": version,
@@ -94,16 +101,16 @@ def build() -> dict:
 
     plugins = [
         {
-            "name": "recipe-commands",
-            "source": "./commands",
+            "name": "agent-recipes",
+            "source": "./skills",
             "description": (
-                f"{len(commands)} slash commands: code review, commit and PR text, "
-                "test and doc generation, debugging, migration, security and "
-                "performance audits"
+                f"{len(tasks)} developer tasks as skills: pull request review, "
+                "debugging, refactoring, tests, commit and PR text, docs, "
+                "migrations, security audits, CI/CD and deploys"
             ),
             "category": "development",
-            "keywords": ["commands", "code-review", "testing", "git"],
-            "commands": commands,
+            "keywords": ["skills", "code-review", "testing", "security", "git"],
+            "skills": tasks,
         },
         {
             "name": "recipe-agents",
@@ -121,12 +128,13 @@ def build() -> dict:
             "name": "recipe-skills",
             "source": "./skills",
             "description": (
-                f"{len(skills)} skills that load on demand: React patterns, API "
-                "design, git workflow, testing strategy, strict TypeScript"
+                f"{len(conventions)} convention skills that load on demand: React "
+                "patterns, API design, git workflow, testing strategy, strict "
+                "TypeScript"
             ),
             "category": "development",
             "keywords": ["skills", "react", "typescript", "api-design"],
-            "skills": skills,
+            "skills": conventions,
         },
         {
             "name": "recipe-hooks",
@@ -208,13 +216,16 @@ def build() -> dict:
 
     return {
         "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
-        "name": "claude-code-recipes",
+        "name": "agent-recipes",
         "description": (
-            "Copy-paste Claude Code recipes as installable plugins: commands, "
-            "subagents, skills, workflow hooks and security guard hooks"
+            "Copy-paste recipes for AI coding agents as installable plugins: "
+            "developer tasks, subagents, convention skills, workflow hooks and "
+            "security guard hooks"
         ),
         "version": version,
         "owner": AUTHOR,
+        # Append-only: moves people who installed a plugin under an older name.
+        "renames": {"recipe-commands": "agent-recipes"},
         "plugins": entries,
     }
 

@@ -13,9 +13,9 @@ Use this workflow when upgrading framework versions, switching libraries, migrat
 | 1. Audit | `plan` | Researcher subagent | 10-20 min |
 | 2. Plan | `plan` | -- | 10-15 min |
 | 3. Prepare | `default` | -- | 5-15 min |
-| 4. Migrate | `default` | `/migrate`, subagents | 30-120 min |
+| 4. Migrate | `default` | `/framework-migration`, subagents | 30-120 min |
 | 5. Test | `default` | test-runner subagent | 10-30 min |
-| 6. Validate | `default` | `/code-review`, `/security-audit` | 10-15 min |
+| 6. Validate | `default` | `/pr-review`, `/owasp-audit` | 10-15 min |
 
 ---
 
@@ -106,7 +106,7 @@ Execute the migration plan step by step. Do not try to migrate everything at onc
 
 **Prompt for each step**:
 ```
-/migrate
+/framework-migration
 ```
 
 Or be more specific:
@@ -153,7 +153,7 @@ Report: total tests, passed, failed (migration), failed (pre-existing).
 
 **Recipes to use**:
 - Test-runner subagent -- run tests and fix failures
-- `/test-gen` -- generate tests for newly migrated code if coverage dropped
+- [`/generate-unit-tests`](../recipes/testing/generate-unit-tests.md) -- generate tests for newly migrated code if coverage dropped
 
 **Also test manually**:
 ```
@@ -172,8 +172,8 @@ Final validation before merging.
 **Prompt**:
 ```
 Run a final validation:
-1. /code-review -- review all migration changes
-2. /security-audit -- check for security regressions
+1. /pr-review -- review all migration changes
+2. /owasp-audit -- check for security regressions
 3. Build the project in production mode
 4. Check bundle size (if frontend) -- compare before/after
 5. Verify all deprecation warnings are resolved

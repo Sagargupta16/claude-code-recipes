@@ -6,6 +6,10 @@
 
 * text=auto
 
+# build-skills.sh --check compares skills/ byte for byte with a fresh build, so
+# Markdown has to be LF on Windows too.
+*.md text eol=lf
+
 # Executed as scripts: always LF, on every platform.
 *.sh text eol=lf
 

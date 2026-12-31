@@ -10,7 +10,7 @@ This workflow covers both sides -- **reviewing someone else's PR** and **respond
 
 | Phase | Role | Mode | Recipes Used | Time |
 |-------|------|------|-------------|------|
-| 1. Initial Review | Reviewer | `plan` | `/code-review`, code-reviewer subagent | 10-20 min |
+| 1. Initial Review | Reviewer | `plan` | `/pr-review`, code-reviewer subagent | 10-20 min |
 | 2. Request Changes | Reviewer | -- | -- | 5 min |
 | 3. Address Feedback | Author | `default` | -- | 10-60 min |
 | 4. Re-review | Reviewer | `plan` | -- | 5-10 min |

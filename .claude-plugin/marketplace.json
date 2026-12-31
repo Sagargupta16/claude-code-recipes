@@ -1,60 +1,81 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
-  "name": "claude-code-recipes",
-  "description": "Copy-paste Claude Code recipes as installable plugins: commands, subagents, skills, workflow hooks and security guard hooks",
-  "version": "1.3.0",
+  "name": "agent-recipes",
+  "description": "Copy-paste recipes for AI coding agents as installable plugins: developer tasks, subagents, convention skills, workflow hooks and security guard hooks",
+  "version": "2.0.0",
   "owner": {
     "name": "Sagar Gupta",
     "url": "https://github.com/Sagargupta16"
   },
+  "renames": {
+    "recipe-commands": "agent-recipes"
+  },
   "plugins": [
     {
-      "name": "recipe-commands",
-      "source": "./commands",
-      "version": "1.3.0",
+      "name": "agent-recipes",
+      "source": "./skills",
+      "version": "2.0.0",
       "author": {
         "name": "Sagar Gupta",
         "url": "https://github.com/Sagargupta16"
       },
-      "homepage": "https://github.com/Sagargupta16/claude-code-recipes",
-      "repository": "https://github.com/Sagargupta16/claude-code-recipes",
+      "homepage": "https://github.com/Sagargupta16/agent-recipes",
+      "repository": "https://github.com/Sagargupta16/agent-recipes",
       "license": "MIT",
-      "description": "15 slash commands: code review, commit and PR text, test and doc generation, debugging, migration, security and performance audits",
+      "description": "32 developer tasks as skills: pull request review, debugging, refactoring, tests, commit and PR text, docs, migrations, security audits, CI/CD and deploys",
       "category": "development",
       "keywords": [
-        "commands",
+        "skills",
         "code-review",
         "testing",
+        "security",
         "git"
       ],
-      "commands": [
-        "./api-gen.md",
-        "./audit-repos.md",
-        "./check-all-prs.md",
-        "./code-review.md",
-        "./commit-message.md",
-        "./component-gen.md",
-        "./debug.md",
-        "./doc-gen.md",
-        "./migrate.md",
-        "./performance-audit.md",
-        "./pr-description.md",
-        "./refactor.md",
-        "./security-audit.md",
-        "./test-gen.md",
-        "./update-status.md"
+      "skills": [
+        "./api-docs-generator",
+        "./api-endpoint-generator",
+        "./architecture-review",
+        "./background-deploy-monitor",
+        "./changelog-writer",
+        "./ci-cd-pipeline",
+        "./cjs-to-esm",
+        "./class-to-hooks",
+        "./commit-message",
+        "./coverage-gap-finder",
+        "./dependency-audit",
+        "./dockerfile-generator",
+        "./docstring-writer",
+        "./e2e-test-writer",
+        "./framework-migration",
+        "./generate-unit-tests",
+        "./input-validation",
+        "./js-to-ts",
+        "./monitoring-setup",
+        "./multi-repo-pr-check",
+        "./owasp-audit",
+        "./performance-review",
+        "./pr-description",
+        "./pr-review",
+        "./readme-generator",
+        "./refactor",
+        "./repo-health-audit",
+        "./root-cause-debug",
+        "./secret-scanner",
+        "./status-dashboard",
+        "./ui-component-generator",
+        "./upgrade-dependencies"
       ]
     },
     {
       "name": "recipe-agents",
       "source": "./subagents",
-      "version": "1.3.0",
+      "version": "2.0.0",
       "author": {
         "name": "Sagar Gupta",
         "url": "https://github.com/Sagargupta16"
       },
-      "homepage": "https://github.com/Sagargupta16/claude-code-recipes",
-      "repository": "https://github.com/Sagargupta16/claude-code-recipes",
+      "homepage": "https://github.com/Sagargupta16/agent-recipes",
+      "repository": "https://github.com/Sagargupta16/agent-recipes",
       "license": "MIT",
       "description": "9 subagents with scoped tool lists: researcher, test runner, code reviewer, frontend, backend, DevOps, security, docs and database specialists",
       "category": "development",
@@ -78,15 +99,15 @@
     {
       "name": "recipe-skills",
       "source": "./skills",
-      "version": "1.3.0",
+      "version": "2.0.0",
       "author": {
         "name": "Sagar Gupta",
         "url": "https://github.com/Sagargupta16"
       },
-      "homepage": "https://github.com/Sagargupta16/claude-code-recipes",
-      "repository": "https://github.com/Sagargupta16/claude-code-recipes",
+      "homepage": "https://github.com/Sagargupta16/agent-recipes",
+      "repository": "https://github.com/Sagargupta16/agent-recipes",
       "license": "MIT",
-      "description": "5 skills that load on demand: React patterns, API design, git workflow, testing strategy, strict TypeScript",
+      "description": "5 convention skills that load on demand: React patterns, API design, git workflow, testing strategy, strict TypeScript",
       "category": "development",
       "keywords": [
         "skills",
@@ -105,13 +126,13 @@
     {
       "name": "recipe-hooks",
       "source": "./hooks",
-      "version": "1.3.0",
+      "version": "2.0.0",
       "author": {
         "name": "Sagar Gupta",
         "url": "https://github.com/Sagargupta16"
       },
-      "homepage": "https://github.com/Sagargupta16/claude-code-recipes",
-      "repository": "https://github.com/Sagargupta16/claude-code-recipes",
+      "homepage": "https://github.com/Sagargupta16/agent-recipes",
+      "repository": "https://github.com/Sagargupta16/agent-recipes",
       "license": "MIT",
       "description": "Lint before git commit and run tests before git push (both block with exit 2), format every file Claude edits, and a desktop notification when Claude is waiting on you. Needs jq",
       "category": "automation",
@@ -169,13 +190,13 @@
     {
       "name": "recipe-guards",
       "source": "./hooks",
-      "version": "1.3.0",
+      "version": "2.0.0",
       "author": {
         "name": "Sagar Gupta",
         "url": "https://github.com/Sagargupta16"
       },
-      "homepage": "https://github.com/Sagargupta16/claude-code-recipes",
-      "repository": "https://github.com/Sagargupta16/claude-code-recipes",
+      "homepage": "https://github.com/Sagargupta16/agent-recipes",
+      "repository": "https://github.com/Sagargupta16/agent-recipes",
       "license": "MIT",
       "description": "Security hooks: block destructive shell commands (rm -rf /, force push, curl | sh, DROP TABLE) and block any edit that would write a cloud key, API token or private key to disk. Needs jq",
       "category": "security",

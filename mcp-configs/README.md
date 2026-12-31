@@ -1,6 +1,6 @@
 # MCP Configs
 
-> Model Context Protocol server configurations that extend Claude Code with external tools and data sources.
+> Model Context Protocol server configurations that give an agent external tools and data sources.
 
 MCP (Model Context Protocol) lets Claude Code connect to external services -- GitHub, databases, file systems, and more. Each config defines an MCP server that exposes tools Claude can use during your session.
 
@@ -12,6 +12,10 @@ MCP (Model Context Protocol) lets Claude Code connect to external services -- Gi
 2. On session start, it launches each configured server as a subprocess
 3. The server exposes tools (functions) that Claude can call
 4. Claude uses these tools naturally during conversation -- querying databases, creating GitHub issues, etc.
+
+---
+
+**In another agent** the servers are the same and only the file changes (from each tool's own documentation, read on 2026-12-31): Copilot CLI reads this `.mcp.json` as it is, Grok Build (Cursor) has `.cursor/mcp.json` with the same `mcpServers` key, and Codex has `[mcp_servers.<name>]` tables in `config.toml`, which `codex mcp add` writes for you.
 
 ---
 

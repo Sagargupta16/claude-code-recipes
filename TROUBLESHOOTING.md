@@ -2,6 +2,8 @@
 
 > A recipe is installed and nothing happens. Start here.
 
+This page is about Claude Code, where the recipes are tested. In another agent the causes are mostly the same (wrong folder, a field it does not know, a description that does not fit), but the commands differ: start with [What Works Where](README.md#what-works-where).
+
 Almost every Claude Code config failure is **silent**. A hook whose matcher never matches, a subagent with an unrecognized frontmatter key, a skill with no description: none of these produce an error. The file loads, or is skipped, and the feature just does not exist. That is why this page is organized by symptom rather than by feature.
 
 The single most useful command when something is quiet:
@@ -92,7 +94,7 @@ Two further things worth knowing:
 
 **Frontmatter not on line 1.** The opening `---` must be the very first line. Anything above it and Claude Code reads the file as documentation with no fields.
 
-**`allowed-tools` instead of `tools`.** This is the one that bites hardest, because it fails in the dangerous direction. `allowed-tools` is slash-command frontmatter. In a subagent file it is an unrecognized key, so it is ignored, so the agent inherits **every** tool -- including `Edit` and `Write`. An agent whose own description says "read-only and never modifies files" will happily modify files.
+**`allowed-tools` instead of `tools`.** This is the one that bites hardest, because it fails in the dangerous direction. `allowed-tools` is skill frontmatter. In a subagent file it is an unrecognized key, so it is ignored, so the agent inherits **every** tool -- including `Edit` and `Write`. An agent whose own description says "read-only and never modifies files" will happily modify files.
 
 ```yaml
 # Wrong: silently inherits Edit and Write
@@ -114,7 +116,7 @@ See [subagents/README.md](subagents/README.md).
 
 ---
 
-## My skill never loads
+## My skill never loads, or `/name` does nothing
 
 **No `description`.** This is what Claude reads to decide whether the skill is relevant. Without it, Claude falls back to the first paragraph of the body, which is usually a heading and a one-liner that says nothing about *when* to apply the skill. Write the description as "what it covers plus when to use it".
 
@@ -122,27 +124,19 @@ See [subagents/README.md](subagents/README.md).
 
 **`paths` too narrow.** If you set `paths`, the skill auto-loads only while working on matching files. Drop the field to let it trigger on any task.
 
-**Wrong location or filename.** A project skill is `.claude/skills/<skill-name>/SKILL.md`, and the directory name is what becomes the command name.
+**Wrong location or filename.** A project skill is `.claude/skills/<skill-name>/SKILL.md`, and the directory name is what you type after the `/`. In a plugin the name has the plugin in front: [see below](#i-installed-a-plugin-and-pr-review-is-not-there).
 
 **The skill is in a nested `.claude/skills/`.** Skills below your starting directory do not load at startup. They load the first time Claude reads or edits a file in the subdirectory that contains them, so until then they are absent from autocomplete and cannot be invoked by name. Run `/add-dir <subdirectory>` to load them up front.
 
 **A stray `README.md` in `.claude/skills/`.** Copying `skills/*` from this repo drags the directory index in with it. Run `rm -f .claude/skills/README.md` afterwards.
 
+**You copied the recipe instead of the skill.** `recipes/code-review/pr-review.md` is for people: it has the prompt, an example and tips. The skill is `skills/pr-review/SKILL.md`.
+
+**You expected `allowed-tools` to sandbox a skill of your own.** It does not. `allowed-tools` **pre-approves** tools so Claude stops asking for permission during the invoking turn, and the grant clears on your next message. It removes nothing: a skill with `allowed-tools: Read` can still run Bash. Use `disallowed-tools` to actually take a tool away.
+
+**You still have the old slash commands.** Files in `.claude/commands/` from version 1 of this repo keep working. Delete them once you have the skill that replaces them, or you have two for the same task. [CHANGELOG.md](CHANGELOG.md) lists which is which.
+
 See [skills/README.md](skills/README.md).
-
----
-
-## My slash command does nothing, or is not in the menu
-
-**Frontmatter not on line 1.** Same rule again. If the `---` is not first, the fields are body text and `description` never reaches the picker.
-
-**The body is documentation instead of a prompt.** The file *is* the command: its body is the prompt Claude runs. If the body says "save this file as `.claude/commands/x.md`" and wraps the real prompt in a nested code fence, then invoking the command tells Claude to go save a file. Strip the wrapper.
-
-**You expected `allowed-tools` to sandbox it.** It does not. `allowed-tools` **pre-approves** tools so Claude stops asking for permission during the invoking turn, and the grant clears on your next message. It removes nothing: a command with `allowed-tools: Read` can still run Bash. Use `disallowed-tools` to actually take a tool away.
-
-**Wrong directory.** Project commands live in `.claude/commands/`, not `.claude/command/` and not `.claude/agents/`.
-
-See [commands/README.md](commands/README.md).
 
 ---
 
@@ -178,11 +172,13 @@ See [mcp-configs/README.md](mcp-configs/README.md).
 
 ---
 
-## I installed a plugin and `/code-review` is not there
+## I installed a plugin and `/pr-review` is not there
 
-**Plugin components are namespaced.** A command from the `recipe-commands` plugin is `/recipe-commands:code-review`, not `/code-review`, and the same goes for subagents and skills. Type `/recipe-commands:` to see them all.
+**Plugin components are namespaced.** A skill from the `agent-recipes` plugin is `/agent-recipes:pr-review`, not `/pr-review`, and the same goes for subagents. Type `/agent-recipes:` to see them all.
 
-**`claude plugin details` shows 0 commands or agents.** That is expected for these plugins. On Claude Code 2.1.295 the inventory counts only the default `commands/` and `agents/` folders, and these plugins list their files by name instead. To see what really loaded, start a session with `claude --debug-file debug.log` and look for `Loaded command from plugin recipe-commands` and `Loaded agent from plugin recipe-agents`: there should be 15 and 9 of them.
+**You have the older `recipe-commands` plugin.** Its commands are skills of the `agent-recipes` plugin now, some under a new name. Run `/plugin marketplace update claude-code-recipes`, then start a new session: Claude Code swaps the plugin by itself, and the marketplace keeps the name you added it under.
+
+**`claude plugin details` shows 0 agents or skills.** Older versions (2.1.295 was one) counted only the default folders, and these plugins list their files by name instead. On 2.1.358 the command shows all 32 skills and 9 agents. To see what really loaded on an older one, start a session with `claude --debug-file debug.log` and look for `Loaded agent from plugin recipe-agents`: there should be 9 of them.
 
 **A guard or workflow hook does nothing.** Both hook plugins need `jq` on `PATH` to read the payload. Without it the two guards exit 1 with `jq is not installed`, which shows as a hook error notice and lets the action through, and the format hook skips every file.
 
@@ -190,7 +186,7 @@ See [mcp-configs/README.md](mcp-configs/README.md).
 
 ## How do I check a recipe actually works before I trust it?
 
-Run the repo's own validator and the hook behavior tests. The validator checks command and subagent and skill frontmatter, the hook JSON schema, JSON validity, that the advertised recipe counts match the files on disk, and that the plugin marketplace is up to date. The hook tests replay payloads against every hook and assert the exit code and stderr:
+Run the repo's own validator and the hook behavior tests. The validator checks the task recipes and the skills built from them, subagent and skill frontmatter, the hook JSON schema, JSON validity, that the advertised recipe counts match the files on disk, and that the plugin marketplace is up to date. The hook tests replay payloads against every hook and assert the exit code and stderr:
 
 ```bash
 bash scripts/validate-recipes.sh
@@ -203,9 +199,9 @@ Beyond that, the per-feature smoke tests:
 
 | Recipe type | How to prove it works |
 |-------------|----------------------|
-| Command | Type `/` and confirm it appears with your description, then run it |
+| Task skill | Type `/` and confirm it appears with its description, then run it |
 | Subagent | Ask Claude to delegate to it by name; check the transcript shows the agent's tool list |
-| Skill | Ask a question in the skill's domain and confirm the answer follows its rules |
+| Convention skill | Ask a question in the skill's domain and confirm the answer follows its rules |
 | Hook | Trigger the event, then `claude --debug` if nothing visible happened |
 | MCP config | `claude mcp list`, then `/mcp` and look for `connected` |
 
@@ -213,4 +209,4 @@ Beyond that, the per-feature smoke tests:
 
 ## Still stuck?
 
-Open an issue with the [recipe does not work](https://github.com/Sagargupta16/claude-code-recipes/issues/new?template=recipe-not-working.yml) form. Include the recipe file, your Claude Code version (`claude --version`), and what you expected against what happened.
+Open an issue with the [recipe does not work](https://github.com/Sagargupta16/agent-recipes/issues/new?template=recipe-not-working.yml) form. Include the recipe file, your agent and its version (`claude --version`), and what you expected against what happened.
