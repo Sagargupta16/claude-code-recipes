@@ -19,6 +19,7 @@ CI runs these plus a link check, with the hook tests on Ubuntu, macOS and Window
 
 - `skills/` mixes two kinds. The ones with a `Generated from recipes/` comment come from `bash scripts/build-skills.sh`: change the recipe, never the skill. The other five are written by hand.
 - `.claude-plugin/marketplace.json` is generated: change the recipes or `scripts/build_marketplace.py`, then run `python scripts/build_marketplace.py`. Its version comes from the newest `CHANGELOG.md` heading, so a new heading needs a rebuild too. Its `renames` map only grows: it moves people who installed a plugin under an older name.
+- `docs/readme/*.svg` are generated: run `python scripts/build_pictures.py` after a change to the `commit-message` recipe, to the number of skills or to one of the four skill descriptions they show. The validator checks only the number.
 - Read `CONTRIBUTING.md` before adding or changing a recipe; it holds the format for each type. A new recipe goes into the root `README.md` catalog, `cheatsheet.md` and its directory's `README.md` where there is one. The validator checks only the root one.
 - Prompts and example outputs sit in fenced blocks and carry their own `##` headings, so anything that scans a recipe's structure has to skip fences.
 - The file names and paths of `recipes/` and `skills/` are public: people link to them and install by name.

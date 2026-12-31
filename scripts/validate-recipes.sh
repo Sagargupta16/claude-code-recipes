@@ -194,6 +194,12 @@ expect_text README.md "### MCP Configs ($N_MCP)"
 expect_text README.md "### Workflows ($N_WORKFLOWS)"
 expect_text README.md "### AGENTS.md Templates ($N_TEMPLATES)"
 
+# The install picture shows the line `npx skills add` prints
+N_ALL_SKILLS=$(find skills -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')
+for f in docs/readme/install-*.svg; do
+  expect_text "$f" "Found $N_ALL_SKILLS skills"
+done
+
 # Every recipe file must be listed in the root catalog
 echo "== catalog coverage"
 while IFS= read -r f; do

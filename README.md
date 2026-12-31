@@ -5,13 +5,41 @@
 
 > **66 copy-paste recipes** for AI coding agents. 32 of them are developer tasks that work in Claude Code, Codex, Grok Build (formerly Cursor), GitHub Copilot or any agent you can paste a prompt into. The rest set the agent up: subagents, hooks, convention skills, MCP servers, workflows and AGENTS.md templates.
 
+<p>
+<picture>
+  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="docs/readme/install-dark-phone.svg">
+  <source media="(max-width: 1011px)" srcset="docs/readme/install-light-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/install-dark.svg">
+  <img src="docs/readme/install-light.svg" width="880" alt="Left, a terminal: npx skills add Sagargupta16/agent-recipes lists the skills, commit-message and Claude Code are picked, and one skill is installed. Right, the agent: asked to write the commit message for this, it loads the commit-message skill and answers with fix(users): return no match when a user has no email, and the reason for the change.">
+</picture>
+</p>
+
 ```bash
 npx skills add Sagargupta16/agent-recipes
 ```
 
-That one line asks which skills and which agents you want. Nothing else to configure.
+It asks which recipes and which agents you want. After that you ask in your own words, and the agent loads the recipe that fits.
 
-Installed something and it stays silent? Agent config fails quietly, so start at [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+**[How it works](#how-it-works)** | **[Install for your agent](#install)** | **[Find a recipe](#task-recipes-32)** | **[Set up your agent](#agent-setup)** | **[Nothing happens?](TROUBLESHOOTING.md)**
+
+---
+
+## How It Works
+
+<p>
+<picture>
+  <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark-phone.svg">
+  <source media="(max-width: 1011px)" srcset="docs/readme/how-it-works-light-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark.svg">
+  <img src="docs/readme/how-it-works-light.svg" width="880" alt="How a recipe reaches your agent. The Prompt in recipes/git/commit-message.md becomes the instructions of skills/commit-message/SKILL.md, under a name and a description. At the start the agent holds only the names and descriptions of its skills. When a request fits one, that skill's full instructions load and the commit message comes out. Works in Claude Code, Codex, Grok Build and Copilot.">
+</picture>
+</p>
+
+1. **A recipe is one Markdown file.** It says when to use it and holds the prompt, a worked example and how to adapt it. Read it here before you install it.
+2. **The same prompt is also a skill**: a folder with a `SKILL.md`, the format of [Agent Skills](https://agentskills.io). Installing copies that folder into your project.
+3. **Your agent does the rest.** At the start it reads only the names and descriptions. When your request fits one, it loads that recipe in full and follows it.
+
+A recipe you never use costs you its description and nothing more. [Where Each Recipe Plugs In](#where-each-recipe-plugs-in) shows the same for subagents, hooks and MCP servers.
 
 ---
 
@@ -33,16 +61,81 @@ The Claude Code column is tested here, on every pull request where a script can 
 
 ### As skills, in any agent
 
-Every task recipe is also an [Agent Skill](https://agentskills.io) with the same name as its file. The agent reads the descriptions and loads the right one when your request fits, or you call it by name (`/pr-review` in Claude Code).
+Open your agent. Each command takes one recipe, `pr-review`, so you can try it. Leave out `--skill pr-review` to choose from the list.
+
+<details open>
+<summary><b>Claude Code</b></summary>
 
 ```bash
-# Pick skills and agents from a list
-npx skills add Sagargupta16/agent-recipes
-
-# See what is in the repo, then take one
-npx skills add Sagargupta16/agent-recipes --list
-npx skills add Sagargupta16/agent-recipes --skill secret-scanner
+npx skills add Sagargupta16/agent-recipes --skill pr-review -a claude-code
 ```
+
+It lands in `.claude/skills/`. Then ask for it ("review my branch"), or call it by name: `/pr-review`.
+
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
+
+```bash
+npx skills add Sagargupta16/agent-recipes --skill pr-review -a codex
+```
+
+It lands in `.agents/skills/`. Then ask for it ("review my branch"), or name it with a dollar sign: `$pr-review`.
+
+</details>
+
+<details>
+<summary><b>Grok Build (formerly Cursor)</b></summary>
+
+```bash
+npx skills add Sagargupta16/agent-recipes --skill pr-review -a grok
+```
+
+It lands in `.agents/skills/`. Then ask for it ("review my branch"), or type `/` in the chat and pick `pr-review`. The installer's own list still has both names, and both use this folder.
+
+</details>
+
+<details>
+<summary><b>GitHub Copilot</b></summary>
+
+```bash
+npx skills add Sagargupta16/agent-recipes --skill pr-review -a github-copilot
+```
+
+It lands in `.agents/skills/`. Then ask for it ("review my branch"), or put `/pr-review` in your prompt.
+
+</details>
+
+<details>
+<summary><b>Another agent, or several at once</b></summary>
+
+Leave out `-a` and pick from the list, or name them. The `skills` tool [knows more than 70 agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+
+```bash
+npx skills add Sagargupta16/agent-recipes --skill pr-review -a claude-code codex
+```
+
+The files are stored once, and each agent that needs its own folder gets a link to them. Add `--copy` for separate copies.
+
+</details>
+
+<details>
+<summary><b>See the list, update, remove</b></summary>
+
+```bash
+# What is in the repo
+npx skills add Sagargupta16/agent-recipes --list
+
+# What you have, newer versions, and out again
+npx skills list
+npx skills update
+npx skills remove pr-review
+```
+
+</details>
+
+If the agent does not list a new recipe, start a new session. How to call a recipe by name is from each tool's documentation, read on 2026-12-31: [Claude Code](https://code.claude.com/docs/en/skills), [Codex](https://learn.chatgpt.com/docs/build-skills), [Grok Build](https://docs.grok.com/build/agents-window/skills), [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills).
 
 ### As Claude Code plugins
 
@@ -52,12 +145,18 @@ The repo is its own plugin marketplace. In Claude Code 2.1.275 or later, one lin
 /plugin install agent-recipes --marketplace Sagargupta16/agent-recipes
 ```
 
-On an older version:
+<details>
+<summary>On an older version</summary>
 
 ```text
 /plugin marketplace add Sagargupta16/agent-recipes
 /plugin install agent-recipes@agent-recipes
 ```
+
+</details>
+
+<details>
+<summary>The five plugins, and what to know before you install one</summary>
 
 | Plugin | Installs | Know before you install |
 |--------|----------|-------------------------|
@@ -66,6 +165,8 @@ On an older version:
 | `recipe-skills` | The 5 [convention skills](#convention-skills-5) | Stack-specific: React, TypeScript, REST. Skip it if that is not your stack |
 | `recipe-hooks` | Lint on `git commit`, tests on `git push`, format on edit, desktop notification | Needs `jq`. Blocks a commit or push when your own linter or test suite fails |
 | `recipe-guards` | [Dangerous command guard](hooks/block-dangerous-commands.sh) and [secret scan](hooks/secret-scan.sh) | Needs `jq`. Safe to add to any project |
+
+</details>
 
 ### As a plain prompt
 
@@ -92,9 +193,10 @@ For another agent, use its folder from [the table above](#what-works-where).
 
 ## Task Recipes (32)
 
-One file per task: when to use it, the prompt, a worked example and how to adapt it. The prompt is the same in every agent.
+One file per task: when to use it, the prompt, a worked example and how to adapt it. The prompt is the same in every agent. Open a group to see its recipes.
 
-### Code Review
+<details open>
+<summary><b>Code Review</b>: pull requests, architecture, dependencies, performance</summary>
 
 | Recipe | Description |
 |--------|-------------|
@@ -104,7 +206,10 @@ One file per task: when to use it, the prompt, a worked example and how to adapt
 | [Performance Review](recipes/code-review/performance-review.md) | Identify performance bottlenecks and optimization opportunities, backend and frontend |
 | [Multi-Repo PR Check](recipes/code-review/multi-repo-pr-check.md) | Check all your open PRs across multiple repos in parallel |
 
-### Coding
+</details>
+
+<details>
+<summary><b>Coding</b>: debugging, refactoring, API endpoints, UI components</summary>
 
 | Recipe | Description |
 |--------|-------------|
@@ -113,7 +218,10 @@ One file per task: when to use it, the prompt, a worked example and how to adapt
 | [API Endpoint Generator](recipes/coding/api-endpoint-generator.md) | Add REST endpoints in the style the project already uses, with validation and tests |
 | [UI Component Generator](recipes/coding/ui-component-generator.md) | Build a React, Vue or Svelte component with every state, keyboard support and tests |
 
-### Testing
+</details>
+
+<details>
+<summary><b>Testing</b>: unit tests, end-to-end tests, coverage gaps</summary>
 
 | Recipe | Description |
 |--------|-------------|
@@ -121,7 +229,10 @@ One file per task: when to use it, the prompt, a worked example and how to adapt
 | [E2E Test Writer](recipes/testing/e2e-test-writer.md) | Generate end-to-end tests from user stories |
 | [Coverage Gap Finder](recipes/testing/coverage-gap-finder.md) | Find untested code paths and edge cases |
 
-### Git and Repos
+</details>
+
+<details>
+<summary><b>Git and Repos</b>: commit messages, PR descriptions, repo health, status</summary>
 
 | Recipe | Description |
 |--------|-------------|
@@ -130,7 +241,10 @@ One file per task: when to use it, the prompt, a worked example and how to adapt
 | [Repo Health Audit](recipes/git/repo-health-audit.md) | Check every GitHub repo you own for failing CI, open alerts, missing files and staleness |
 | [Status Dashboard](recipes/git/status-dashboard.md) | Refresh a STATUS.md with live GitHub data, without touching the notes written by hand |
 
-### Documentation
+</details>
+
+<details>
+<summary><b>Documentation</b>: README, API docs, doc comments, changelog</summary>
 
 | Recipe | Description |
 |--------|-------------|
@@ -139,7 +253,10 @@ One file per task: when to use it, the prompt, a worked example and how to adapt
 | [Docstring Writer](recipes/documentation/docstring-writer.md) | Add doc comments to public functions and types, only where they tell the reader something |
 | [Changelog Writer](recipes/documentation/changelog-writer.md) | Generate changelog from git commits |
 
-### Migrations
+</details>
+
+<details>
+<summary><b>Migrations</b>: frameworks, dependencies, TypeScript, hooks, ES modules</summary>
 
 | Recipe | Description |
 |--------|-------------|
@@ -149,7 +266,10 @@ One file per task: when to use it, the prompt, a worked example and how to adapt
 | [React Class to Hooks](recipes/migrations/class-to-hooks.md) | Convert React class components to functional + hooks |
 | [CJS to ESM](recipes/migrations/cjs-to-esm.md) | Convert CommonJS requires to ES module imports |
 
-### Security
+</details>
+
+<details>
+<summary><b>Security</b>: secrets, OWASP Top 10, input validation</summary>
 
 | Recipe | Description |
 |--------|-------------|
@@ -157,7 +277,10 @@ One file per task: when to use it, the prompt, a worked example and how to adapt
 | [OWASP Top 10 Audit](recipes/security/owasp-audit.md) | Check code against OWASP Top 10 vulnerabilities |
 | [Input Validation](recipes/security/input-validation.md) | Add input validation and sanitization to API endpoints |
 
-### DevOps
+</details>
+
+<details>
+<summary><b>DevOps</b>: Dockerfiles, pipelines, monitoring, deploys</summary>
 
 | Recipe | Description |
 |--------|-------------|
@@ -165,6 +288,8 @@ One file per task: when to use it, the prompt, a worked example and how to adapt
 | [CI/CD Pipeline](recipes/devops/ci-cd-pipeline.md) | Generate GitHub Actions / GitLab CI from project analysis |
 | [Monitoring Setup](recipes/devops/monitoring-setup.md) | Add health checks, metrics, and alerting |
 | [Background Deploy Monitor](recipes/devops/background-deploy-monitor.md) | Monitor a deployment in the background while continuing other work |
+
+</details>
 
 ### Chaining them
 
@@ -186,6 +311,9 @@ These recipes change how the agent works. They are written in Claude Code's form
 
 A subagent works in its own context with its own list of tools. Drop these into `.claude/agents/`.
 
+<details>
+<summary>Researcher, Test Runner, Code Reviewer, Frontend Dev, Backend Dev, DevOps Engineer, Security Analyst, Tech Writer, Database Architect</summary>
+
 | Recipe | Specialty | Model | Link |
 |--------|----------|:-----:|------|
 | Researcher | Explore codebase, find patterns, report findings | haiku | [researcher.md](subagents/researcher.md) |
@@ -198,9 +326,14 @@ A subagent works in its own context with its own list of tools. Drop these into 
 | Tech Writer | Documentation, README, API docs | haiku | [tech-writer.md](subagents/tech-writer.md) |
 | Database Architect | Schema design, migrations, query optimization | sonnet | [database-architect.md](subagents/database-architect.md) |
 
+</details>
+
 ### Hooks (7)
 
 Scripts that run on an event, whether the model remembers them or not.
+
+<details>
+<summary>Pre-commit Lint, Post-edit Format, Pre-push Test, Notification, Dangerous Command Guard, Secret Scan, Settings Example</summary>
 
 | Recipe | Trigger | What It Does | Link |
 |--------|---------|-------------|------|
@@ -212,9 +345,14 @@ Scripts that run on an event, whether the model remembers them or not.
 | Secret Scan | Before the agent edits a file | Block writing an API key, token or private key | [secret-scan.sh](hooks/secret-scan.sh) |
 | Settings Example | -- | Hook configuration for settings.json | [settings-hook-examples.json](hooks/settings-hook-examples.json) |
 
+</details>
+
 ### Convention Skills (5)
 
 Knowledge instead of a task: how code should look in one area. They load when the work touches that area.
+
+<details>
+<summary>React Patterns, API Design, Git Workflow, Testing Strategy, TypeScript Strict</summary>
 
 | Recipe | Domain | Link |
 |--------|--------|------|
@@ -224,9 +362,14 @@ Knowledge instead of a task: how code should look in one area. They load when th
 | Testing Strategy | What to test, how to structure tests | [testing-strategy/](skills/testing-strategy/) |
 | TypeScript Strict | Strict mode patterns, type utilities | [typescript-strict/](skills/typescript-strict/) |
 
+</details>
+
 ### MCP Configs (5)
 
 Model Context Protocol servers. The servers work with any MCP client; the files are in the `.mcp.json` format.
+
+<details>
+<summary>GitHub, Filesystem, PostgreSQL, Memory, Context7</summary>
 
 | Recipe | What It Connects | Link |
 |--------|-----------------|------|
@@ -236,9 +379,14 @@ Model Context Protocol servers. The servers work with any MCP client; the files 
 | Memory | Persistent knowledge graph | [memory.json](mcp-configs/memory.json) |
 | Context7 | Library documentation lookup | [context7.json](mcp-configs/context7.json) |
 
+</details>
+
 ### Workflows (5)
 
 Guides that chain several recipes. The steps fit any agent; the permission modes they name are Claude Code's.
+
+<details>
+<summary>New Feature, Bug Fix, Code Migration, PR Review Cycle, Project Setup</summary>
 
 | Recipe | Scenario | Link |
 |--------|----------|------|
@@ -248,15 +396,22 @@ Guides that chain several recipes. The steps fit any agent; the permission modes
 | PR Review Cycle | Review, request changes, iterate, approve | [pr-review-cycle.md](workflows/pr-review-cycle.md) |
 | Project Setup | Set up an agent for a new project | [project-setup.md](workflows/project-setup.md) |
 
+</details>
+
 ### AGENTS.md Templates (3)
 
 `AGENTS.md` holds what an agent should know about your project. Copy one to the project root and fill it in.
+
+<details>
+<summary>Starter, Team Project, Monorepo</summary>
 
 | Recipe | Best For | Link |
 |--------|----------|------|
 | Starter | Solo projects, quick setup | [starter.md](agents-md/starter.md) |
 | Team Project | Team conventions, CI/CD | [team-project.md](agents-md/team-project.md) |
 | Monorepo | Multi-package workspaces | [monorepo.md](agents-md/monorepo.md) |
+
+</details>
 
 ---
 
