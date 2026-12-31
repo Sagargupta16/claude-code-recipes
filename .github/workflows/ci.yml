@@ -120,7 +120,7 @@ jobs:
             --accept 200,206,401
             --exclude ^postgresql://
             --exclude ^https?://$
-            --exclude ^https://github.com/Sagargupta16/agent-recipes/(blob/main|actions)/
+            --exclude ^https://github.com/Sagargupta16/agent-recipes/blob/main/ --exclude ^https://github.com/Sagargupta16/agent-recipes/actions/
             "**/*.md"
             "**/*.json"
           fail: true

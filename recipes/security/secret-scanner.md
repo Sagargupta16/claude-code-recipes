@@ -49,7 +49,7 @@ You are a security engineer performing a thorough scan of this codebase for hard
 - JWT signing secrets / HMAC keys
 - Private keys (RSA, EC, Ed25519): look for `-----BEGIN (RSA |EC |)PRIVATE KEY-----`
 - SSL/TLS certificate private keys
-- SSH private keys: `-----BEGIN OPENSSH PRIVATE KEY-----`
+- SSH private keys: a line with `BEGIN OPENSSH PRIVATE KEY`
 - PGP private keys
 - Encryption keys / AES keys (high-entropy hex or base64 strings used in crypto operations)
 
