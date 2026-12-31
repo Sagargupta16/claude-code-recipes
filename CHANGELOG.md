@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.0.1] - 2026-12-31
+
+Only the README changed. Every recipe, skill, hook and plugin is the same as in 2.0.0.
+
+### Added
+
+- README: two animated pictures, how to install a recipe and how an agent uses one, each for the dark and the light theme and for a phone
+- README: the exact install command for Claude Code, Codex, Grok Build and GitHub Copilot, how to call a recipe by name in each, and how to update or remove one
+- `scripts/validate-recipes.sh` checks the number of skills shown in the install picture
+
+### Changed
+
+- README: the recipe tables are groups you open. The headings of the eight task groups are gone with that, so a link such as `#code-review` now opens the top of the page
+
 ## [2.0.0] - 2026-12-31
 
 `claude-code-recipes` and `agent-recipes` are one repo now, called `agent-recipes`, for any coding agent. Eight of the 22 prompts in `agent-recipes` did the job of a slash command in `claude-code-recipes`.
