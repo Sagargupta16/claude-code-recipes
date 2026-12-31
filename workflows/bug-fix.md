@@ -8,10 +8,10 @@
 
 | Phase | Mode | Recipes Used | Time |
 |-------|------|-------------|------|
-| 1. Reproduce | `plan` | `/debug` | 5-15 min |
+| 1. Reproduce | `plan` | `/root-cause-debug` | 5-15 min |
 | 2. Isolate | `plan` / `default` | Researcher subagent | 5-10 min |
 | 3. Fix | `default` | -- | 5-30 min |
-| 4. Test | `default` | `/test-gen`, test-runner subagent | 5-15 min |
+| 4. Test | `default` | `/generate-unit-tests`, test-runner subagent | 5-15 min |
 | 5. Commit | `default` | `/commit-message` | 2 min |
 
 ---
@@ -61,7 +61,7 @@ Narrow down the root cause to a specific function, condition, or data path.
 
 **Prompt**:
 ```
-/debug
+/root-cause-debug
 ```
 
 Or delegate investigation to the researcher subagent:
@@ -131,7 +131,7 @@ Then run the full test suite to make sure nothing else broke.
 ```
 
 **Recipes to use**:
-- `/test-gen` -- generate the regression test
+- [`/generate-unit-tests`](../recipes/testing/generate-unit-tests.md) -- generate the regression test
 - Test-runner subagent -- run tests and verify everything passes
 
 **This step is critical** -- a bug fix without a regression test is incomplete. The test proves the fix works and prevents the bug from coming back.

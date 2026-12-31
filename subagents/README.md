@@ -1,6 +1,6 @@
-# Claude Code Subagent Recipes
+# Subagent Recipes
 
-Subagents are specialized AI personas that live in `.claude/agents/` and can be delegated to from the main Claude Code context. Each subagent has a scoped set of tools, a focused persona, and a well-defined output format -- making them predictable, safe, and efficient.
+Subagents are specialized AI personas that the main agent can delegate to. The files here are in Claude Code's format and live in `.claude/agents/`; [other agents](#other-agents) are below. Each subagent has a scoped set of tools, a focused persona, and a well-defined output format -- making them predictable, safe, and efficient.
 
 ## What Are Subagents?
 
@@ -20,7 +20,7 @@ A subagent is a markdown file with YAML frontmatter. Only `name` and `descriptio
 
 Two things to get right, because both fail quietly:
 
-- The allowlist field is **`tools`**, not `allowed-tools`. `allowed-tools` is slash-command frontmatter; in a subagent file it is an unrecognized key, so the agent silently inherits every tool, including `Edit` and `Write`.
+- The allowlist field is **`tools`**, not `allowed-tools`. `allowed-tools` is skill frontmatter; in a subagent file it is an unrecognized key, so the agent silently inherits every tool, including `Edit` and `Write`.
 - `tools` and `disallowedTools` take a comma-separated string (`tools: Read, Glob, Grep`), not a YAML list. Skip a `description` and Claude Code skips the file, logging the reason only under `--debug`.
 
 The main Claude Code session acts as an orchestrator, routing tasks to the right subagent based on the description field.
@@ -42,6 +42,16 @@ Then remove the README so it does not get picked up as an agent:
 ```bash
 rm .claude/agents/README.md
 ```
+
+### Other agents
+
+From each tool's own documentation, read on 2026-12-31 and not tried here:
+
+- **Cursor** reads `.cursor/agents/` and also `.claude/agents/`.
+- **GitHub Copilot** reads `.github/agents/`. It accepts the same `tools` string.
+- **Codex** keeps subagents as TOML in `.codex/agents/`. Put `name` and `description` there and the text below the frontmatter into `developer_instructions`.
+
+The `model` line names a Claude model. Remove it in an agent that runs on another one.
 
 ## Subagent Index
 

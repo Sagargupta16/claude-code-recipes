@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Validate recipe frontmatter, hook schema, JSON, counts, and the marketplace
+      - name: Validate recipes, generated skills, hook schema, JSON, counts, and the marketplace
         run: bash scripts/validate-recipes.sh
 
   hooks:
@@ -108,16 +108,19 @@ jobs:
           #   postgresql:// - example connection strings, not fetchable
           #   ^https?://$   - bare scheme names quoted in prose
           #
-          # Links in YAML (the issue forms) are not globbed here, because a link
-          # to a file this branch adds cannot resolve on the default branch until
-          # the branch merges. scripts/validate-recipes.sh checks those against
-          # the working tree instead, so a rename still fails a check.
+          #   links into this repo - every generated skill links its recipe
+          #                   on the default branch, where a file this branch adds
+          #                   does not exist until the branch merges.
+          #                   scripts/validate-recipes.sh checks all of them, also
+          #                   the ones in the YAML issue forms, against the working
+          #                   tree instead, so a rename still fails a check.
           args: >-
             --no-progress
             --max-retries 2
             --accept 200,206,401
             --exclude ^postgresql://
             --exclude ^https?://$
+            --exclude ^https://github.com/Sagargupta16/agent-recipes/(blob/main|actions)/
             "**/*.md"
             "**/*.json"
           fail: true

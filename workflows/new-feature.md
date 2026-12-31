@@ -9,10 +9,10 @@
 | Phase | Mode | Recipes Used | Time |
 |-------|------|-------------|------|
 | 1. Plan | `plan` | -- | 5-10 min |
-| 2. Scaffold | `default` | `/component-gen`, `/api-gen` | 5-15 min |
+| 2. Scaffold | `default` | `/ui-component-generator`, `/api-endpoint-generator` | 5-15 min |
 | 3. Implement | `default` | Subagents (frontend-dev, backend-dev) | 15-60 min |
-| 4. Test | `default` | `/test-gen`, test-runner subagent | 10-20 min |
-| 5. Review | `default` | `/code-review`, code-reviewer subagent | 5-10 min |
+| 4. Test | `default` | `/generate-unit-tests`, test-runner subagent | 10-20 min |
+| 5. Review | `default` | `/pr-review`, code-reviewer subagent | 5-10 min |
 | 6. Ship | `default` | `/pr-description`, `/commit-message` | 5 min |
 
 ---
@@ -66,8 +66,8 @@ Don't implement business logic yet -- just the structure.
 ```
 
 **Recipes to use**:
-- `/component-gen` -- if the feature includes React/Vue components
-- `/api-gen` -- if the feature includes REST endpoints
+- [`/ui-component-generator`](../recipes/coding/ui-component-generator.md) -- if the feature includes React, Vue or Svelte components
+- [`/api-endpoint-generator`](../recipes/coding/api-endpoint-generator.md) -- if the feature includes REST endpoints
 
 ---
 
@@ -122,7 +122,7 @@ Run the tests and fix any failures.
 ```
 
 **Recipes to use**:
-- `/test-gen` -- generate test files
+- [`/generate-unit-tests`](../recipes/testing/generate-unit-tests.md) -- generate test files
 - Test-runner subagent -- run tests and fix failures automatically
 
 **Coverage check**:
@@ -140,10 +140,10 @@ Self-review before opening a PR.
 
 **Prompt**:
 ```
-/code-review
+/pr-review
 ```
 
-This runs the code review command on staged changes. Alternatively, delegate to the code-reviewer subagent for a more thorough review:
+This reviews your staged changes, or the branch when nothing is staged. For a second reader with its own context, delegate to the code-reviewer subagent:
 
 ```
 Use the code-reviewer subagent to review all changes in this branch.

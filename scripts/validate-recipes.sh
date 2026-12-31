@@ -5,9 +5,10 @@
 # counts advertised in the READMEs match the files on disk.
 #
 # Checks:
-#   1. Command files open with YAML frontmatter on line 1 and set a description
-#      and a model, which CONTRIBUTING.md requires so the index tables can list it
-#   2. Command files are prompts, not wrapper docs ("Save as .claude/commands/")
+#   1. Task recipes follow the format in CONTRIBUTING.md and have a README row
+#      (scripts/lint-recipes.sh)
+#   2. The skills generated from them are up to date and inside the limits of the
+#      Agent Skills spec (scripts/build-skills.sh --check)
 #   3. Subagent files set name + description, and never allowed-tools. `tools` is
 #      optional, as subagents/README.md and the Claude Code docs both say
 #   4. Subagent tools/disallowedTools are comma-separated strings, not YAML lists
@@ -15,7 +16,7 @@
 #   6. Hook JSON uses the nested event -> matcher -> hooks schema with a type
 #   7. Every JSON file parses
 #   8. No em dash (U+2014) or en dash (U+2013) anywhere
-#   9. Recipe counts and headline total in README.md match the real file counts
+#   9. Recipe counts and headline totals in README.md match the real file counts
 #  10. Every recipe file is linked from the README.md catalog
 #  11. Every link to a file in this repo points at a file that exists, including
 #      the links in YAML that the CI link check does not glob
@@ -61,31 +62,19 @@ frontmatter() {
 }
 
 # --------------------------------------------------------------------------
-# 1 + 2. Commands
+# 1 + 2. Task recipes and the skills generated from them
 # --------------------------------------------------------------------------
-echo "== commands"
-for f in commands/*.md; do
-  [[ "$(basename "$f")" == "README.md" ]] && continue
-
-  fm=$(frontmatter "$f")
-  if [[ -z "$fm" ]]; then
-    fail "$f: no YAML frontmatter opening on line 1"
-    continue
-  fi
-  if ! grep -qE '^description:[[:space:]]*[^[:space:]]' <<<"$fm"; then
-    fail "$f: frontmatter has no description"
-    continue
-  fi
-  if ! grep -qE '^model:[[:space:]]*(haiku|sonnet|opus)[[:space:]]*$' <<<"$fm"; then
-    fail "$f: frontmatter has no model (haiku, sonnet or opus)"
-    continue
-  fi
-  if grep -q 'Save as `.claude/commands/' "$f"; then
-    fail "$f: wrapper doc, not an installable command file"
-    continue
-  fi
-  pass "$f"
-done
+echo "== task recipes"
+if bash scripts/lint-recipes.sh; then
+  pass "recipes/ follows the format and is indexed in README.md"
+else
+  fail "recipes/ has format problems (listed above)"
+fi
+if bash scripts/build-skills.sh --check; then
+  pass "skills/ is up to date with recipes/"
+else
+  fail "skills/ is stale or a recipe cannot become a skill (listed above)"
+fi
 
 # --------------------------------------------------------------------------
 # 3 + 4. Subagents
@@ -175,39 +164,35 @@ count_files() {
   find "$1" -maxdepth 1 -name '*.md' ! -name 'README.md' | wc -l | tr -d ' '
 }
 
-N_COMMANDS=$(count_files commands)
+N_TASKS=$(find recipes -name '*.md' | wc -l | tr -d ' ')
 N_SUBAGENTS=$(count_files subagents)
 N_WORKFLOWS=$(count_files workflows)
-N_TEMPLATES=$(count_files claude-md)
-N_SKILLS=$(find skills -name SKILL.md | wc -l | tr -d ' ')
+N_TEMPLATES=$(count_files agents-md)
+# Hand-written skills only: a generated one is its recipe in another format
+N_SKILLS=$(grep -L '^<!-- Generated from recipes/' skills/*/SKILL.md | wc -l | tr -d ' ')
 N_MCP=$(find mcp-configs -maxdepth 1 -name '*.json' | wc -l | tr -d ' ')
 N_HOOKS=$(find hooks -maxdepth 1 \( -name '*.sh' -o -name '*.json' \) | wc -l | tr -d ' ')
 
-TOTAL=$((N_COMMANDS + N_SUBAGENTS + N_WORKFLOWS + N_TEMPLATES + N_SKILLS + N_MCP + N_HOOKS))
-echo "      commands=$N_COMMANDS subagents=$N_SUBAGENTS hooks=$N_HOOKS skills=$N_SKILLS mcp=$N_MCP workflows=$N_WORKFLOWS templates=$N_TEMPLATES total=$TOTAL"
+TOTAL=$((N_TASKS + N_SUBAGENTS + N_WORKFLOWS + N_TEMPLATES + N_SKILLS + N_MCP + N_HOOKS))
+echo "      tasks=$N_TASKS subagents=$N_SUBAGENTS hooks=$N_HOOKS skills=$N_SKILLS mcp=$N_MCP workflows=$N_WORKFLOWS templates=$N_TEMPLATES total=$TOTAL"
 
-expect_heading() {
-  local file="$1" label="$2" want="$3"
-  if grep -qF "$label ($want recipes)" "$file"; then
-    pass "$file: $label says $want"
+expect_text() {
+  local file="$1" want="$2"
+  if grep -qF -- "$want" "$file"; then
+    pass "$file says '$want'"
   else
-    fail "$file: $label heading does not say '$want recipes' (real count is $want)"
+    fail "$file does not say '$want', which is the real count"
   fi
 }
 
-expect_heading README.md "### Commands" "$N_COMMANDS"
-expect_heading README.md "### Subagents" "$N_SUBAGENTS"
-expect_heading README.md "### Hooks" "$N_HOOKS"
-expect_heading README.md "### Skills" "$N_SKILLS"
-expect_heading README.md "### MCP Configs" "$N_MCP"
-expect_heading README.md "### Workflows" "$N_WORKFLOWS"
-expect_heading README.md "### CLAUDE.md Templates" "$N_TEMPLATES"
-
-if grep -qF "**$TOTAL copy-paste recipes**" README.md; then
-  pass "README.md headline says $TOTAL recipes"
-else
-  fail "README.md headline does not say '$TOTAL copy-paste recipes'"
-fi
+expect_text README.md "**$TOTAL copy-paste recipes**"
+expect_text README.md "## Task Recipes ($N_TASKS)"
+expect_text README.md "### Subagents ($N_SUBAGENTS)"
+expect_text README.md "### Hooks ($N_HOOKS)"
+expect_text README.md "### Convention Skills ($N_SKILLS)"
+expect_text README.md "### MCP Configs ($N_MCP)"
+expect_text README.md "### Workflows ($N_WORKFLOWS)"
+expect_text README.md "### AGENTS.md Templates ($N_TEMPLATES)"
 
 # Every recipe file must be listed in the root catalog
 echo "== catalog coverage"
@@ -216,9 +201,10 @@ while IFS= read -r f; do
     fail "$f is not linked from README.md"
   fi
 done < <(
-  find commands subagents workflows claude-md -maxdepth 1 -name '*.md' ! -name 'README.md'
+  find subagents workflows agents-md -maxdepth 1 -name '*.md' ! -name 'README.md'
   find hooks -maxdepth 1 \( -name '*.sh' -o -name '*.json' \)
   find mcp-configs -maxdepth 1 -name '*.json'
+  grep -L '^<!-- Generated from recipes/' skills/*/SKILL.md | sed 's|SKILL.md$||'
 )
 
 # --------------------------------------------------------------------------
@@ -229,7 +215,7 @@ done < <(
 # the branch merges. Check them against the working tree instead, which catches
 # a rename in any file type and needs no network.
 echo "== self links"
-SELF_PREFIX="https://github.com/Sagargupta16/claude-code-recipes/blob/main/"
+SELF_PREFIX="https://github.com/Sagargupta16/agent-recipes/blob/main/"
 while IFS= read -r target; do
   if [[ -e "$target" ]]; then
     pass "blob/main/$target exists"
