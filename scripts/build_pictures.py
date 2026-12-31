@@ -28,7 +28,7 @@ SKILL_PATH = "skills/commit-message/SKILL.md"
 COMMAND = "npx skills add Sagargupta16/agent-recipes"
 REQUEST = "write the commit message for this"
 LISTED = ["api-docs-generator", "commit-message", "root-cause-debug", "secret-scanner"]
-AGENTS = ["Claude Code", "Codex", "Cursor", "Copilot"]
+AGENTS = ["Claude Code", "Codex", "Grok Build", "Copilot"]
 
 THEMES = {
     "dark": {
@@ -594,7 +594,7 @@ def how_it_works(theme: str, phone: bool) -> None:
         name_y, about_y = y2 + 36, y2 + 52
         label = "description: "
         words = wrap(label + about, 43)[:2]
-        words[1] = cut(words[1] + " " + "x" * 9, 43)
+        words[1] = wrap(words[1], 40)[0].rstrip(",.") + "..."
         words[0] = words[0].removeprefix(label)
     else:
         name_y, about_y = y2 + 41, y2 + 76
@@ -728,7 +728,7 @@ def how_it_works(theme: str, phone: bool) -> None:
     pic.add(say(x, foot + 4.3, "Works in", "s d"))
     x += 53 if phone else 66
     for name in AGENTS:
-        width = len(name) * (6 if phone else 6.4) + (15 if phone else 20)
+        width = len(name) * (5.8 if phone else 6.4) + (12 if phone else 20)
         pic.add(
             pic.box((x, foot - 12, width, 24), 12, "paper")
             + say(x + width / 2, foot + 4, name, "q", "middle")

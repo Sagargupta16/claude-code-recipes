@@ -31,7 +31,7 @@ It asks which recipes and which agents you want. After that you ask in your own 
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark-phone.svg">
   <source media="(max-width: 1011px)" srcset="docs/readme/how-it-works-light-phone.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark.svg">
-  <img src="docs/readme/how-it-works-light.svg" width="880" alt="How a recipe reaches your agent. The Prompt in recipes/git/commit-message.md becomes the instructions of skills/commit-message/SKILL.md, under a name and a description. At the start the agent holds only the names and descriptions of its skills. When a request fits one, that skill's full instructions load and the commit message comes out. Works in Claude Code, Codex, Cursor and Copilot.">
+  <img src="docs/readme/how-it-works-light.svg" width="880" alt="How a recipe reaches your agent. The Prompt in recipes/git/commit-message.md becomes the instructions of skills/commit-message/SKILL.md, under a name and a description. At the start the agent holds only the names and descriptions of its skills. When a request fits one, that skill's full instructions load and the commit message comes out. Works in Claude Code, Codex, Grok Build and Copilot.">
 </picture>
 </p>
 
@@ -89,7 +89,7 @@ It lands in `.agents/skills/`. Then ask for it ("review my branch"), or name it 
 <summary><b>Grok Build (formerly Cursor)</b></summary>
 
 ```bash
-npx skills add Sagargupta16/agent-recipes --skill pr-review -a cursor
+npx skills add Sagargupta16/agent-recipes --skill pr-review -a grok
 ```
 
 It lands in `.agents/skills/`. Then ask for it ("review my branch"), or type `/` in the chat and pick `pr-review`. The installer's own list still has both names, and both use this folder.
