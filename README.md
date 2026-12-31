@@ -5,12 +5,14 @@
 
 > **66 copy-paste recipes** for AI coding agents. 32 of them are developer tasks that work in Claude Code, Codex, Grok Build (formerly Cursor), GitHub Copilot or any agent you can paste a prompt into. The rest set the agent up: subagents, hooks, convention skills, MCP servers, workflows and AGENTS.md templates.
 
+<p>
 <picture>
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="docs/readme/install-dark-phone.svg">
   <source media="(max-width: 1011px)" srcset="docs/readme/install-light-phone.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/install-dark.svg">
   <img src="docs/readme/install-light.svg" width="880" alt="Left, a terminal: npx skills add Sagargupta16/agent-recipes lists the skills, commit-message and Claude Code are picked, and one skill is installed. Right, the agent: asked to write the commit message for this, it loads the commit-message skill and answers with fix(users): return no match when a user has no email, and the reason for the change.">
 </picture>
+</p>
 
 ```bash
 npx skills add Sagargupta16/agent-recipes
@@ -24,12 +26,14 @@ It asks which recipes and which agents you want. After that you ask in your own 
 
 ## How It Works
 
+<p>
 <picture>
   <source media="(max-width: 1011px) and (prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark-phone.svg">
   <source media="(max-width: 1011px)" srcset="docs/readme/how-it-works-light-phone.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark.svg">
   <img src="docs/readme/how-it-works-light.svg" width="880" alt="How a recipe reaches your agent. The Prompt in recipes/git/commit-message.md becomes the instructions of skills/commit-message/SKILL.md, under a name and a description. At the start the agent holds only the names and descriptions of its skills. When a request fits one, that skill's full instructions load and the commit message comes out. Works in Claude Code, Codex, Cursor and Copilot.">
 </picture>
+</p>
 
 1. **A recipe is one Markdown file.** It says when to use it and holds the prompt, a worked example and how to adapt it. Read it here before you install it.
 2. **The same prompt is also a skill**: a folder with a `SKILL.md`, the format of [Agent Skills](https://agentskills.io). Installing copies that folder into your project.
