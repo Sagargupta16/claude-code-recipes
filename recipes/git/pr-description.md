@@ -17,7 +17,7 @@ Write the title and the description of a pull request for the current branch.
 
 If a pull request for this branch already exists (`gh pr view --json baseRefName,url` on GitHub), use its base branch. Otherwise use the default branch of the remote (`git symbolic-ref refs/remotes/origin/HEAD`, or `git remote show origin`). In a repo without a remote, use `main` or `master`, whichever exists. Say which base you used.
 
-A local copy of the base can be old, and then the diff shows other people's commits. So run `git fetch origin <name>` first and read `<base>` below as `origin/<name>`.
+When there is a remote, run `git fetch origin <name>` first and read `<base>` below as `origin/<name>`. A local copy of the base can be old, and then the diff shows other people's commits.
 
 ## 2. READ THE WHOLE CHANGE
 
