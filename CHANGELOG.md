@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.0.2] - 2027-01-01
+
+Update the `recipe-hooks` and `recipe-guards` plugins, or copy the two scripts again.
+
+### Fixed
+
+- `block-dangerous-commands.sh` let a downloaded script run in many shapes: a path on the shell, `sudo` or `env`; flags such as `sudo -u root`; a `;`, `&&` or redirect right after the shell; `tee` in between; `command`, `exec`, `nohup` or `VAR=value` in front; `python3 -`; `bash <(curl ...)` and `bash -c "$(curl ...)"`. All are blocked now, including installers that document the last two forms
+- `pre-commit-lint.sh` did not lint a staged file whose name has a non-ASCII letter, a quote, a backslash, a tab or a newline, split a name with a space into two, and passed a name starting with `-` or `@` to the linter bare, where it can be read as an option or an argument file. Every name now reaches the linter whole, with `./` in front
+
 ## [2.0.1] - 2026-12-31
 
 Only the README changed. Every recipe, skill, hook and plugin is the same as in 2.0.0.

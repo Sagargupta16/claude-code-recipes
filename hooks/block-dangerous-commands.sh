@@ -65,8 +65,20 @@ if [[ "$COMMAND" =~ :[[:space:]]*\(\)[[:space:]]*\{[[:space:]]*:[[:space:]]*\|[[
   block "fork bomb"
 fi
 
-# curl https://x | sh, wget -qO- https://x | sudo bash, ... | zsh
-if [[ "$LOWER" =~ (curl|wget)[^|]*\|[[:space:]]*(sudo[[:space:]]+)?(ba|z|da|k)?sh([[:space:]]|$) ]]; then
+# curl https://x | sh, wget -qO- https://x | sudo -u root /bin/bash -, and the
+# bash <(curl ...) and bash -c "$(curl ...)" forms. Patterns live in variables
+# because [[ =~ ]] chokes on a literal < > or ( ) written inline.
+# WRAP: sudo, env and friends (with flags) or VAR=value in front of the shell
+FLAG='-([a-z]*[ugphcrt][[:space:]]+[^-[:space:]|][^[:space:]|]*|-(user|group)[[:space:]]+[^[:space:]|]+|[a-z0-9=_-]*)'
+WRAP="((([^[:space:]|]*/)?(sudo|env|command|exec|nohup)([[:space:]]+$FLAG)*|[a-z_][a-z0-9_]*=[^[:space:]|]*)[[:space:]]+)*"
+SHELLS='([^[:space:]|]*/)?(ba|z|da|k)?sh'
+END='([[:space:];&|()<>]|$)'
+# python reads the download as its script only with no argument or a bare "-"
+PYTHON='([^[:space:]|]*/)?python[0-9.]*([[:space:]]+-)?[[:space:]]*($|[;&|()<>])'
+PIPED="(curl|wget)[^|]*(\|[[:space:]]*tee[^|]*)*\|&?[[:space:]]*$WRAP($SHELLS$END|$PYTHON)"
+# Only at the start of a command, so quoting one in an echo is not running it
+SUBSTITUTED=$'(^|[;&|(\n])[[:space:]]*'"$WRAP$SHELLS"'[[:space:]]+(-[a-z]*c[[:space:]]+["'\'']?\$\(|<\()[[:space:]]*(curl|wget)[[:space:]]'
+if [[ "$LOWER" =~ $PIPED ]] || [[ "$LOWER" =~ $SUBSTITUTED ]]; then
   block "piping a downloaded script straight into a shell. Download it, read it, then run it"
 fi
 

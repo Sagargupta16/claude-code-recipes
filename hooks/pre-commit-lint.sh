@@ -26,9 +26,15 @@ exec 1>&2
 # --------------------------------------------------------------------------
 # Detect staged files
 # --------------------------------------------------------------------------
-STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null || true)
+# -z: without it git quotes a name holding a quote, backslash, tab or newline,
+# which then matches no extension below. The "./" keeps a linter from reading a
+# name that starts with "-" as an option or "@" as an argument file.
+STAGED_FILES=()
+while IFS= read -r -d '' name; do
+  STAGED_FILES+=("./$name")
+done < <(git diff --cached --name-only -z --diff-filter=ACM 2>/dev/null)
 
-if [[ -z "$STAGED_FILES" ]]; then
+if [[ ${#STAGED_FILES[@]} -eq 0 ]]; then
   echo "[lint-hook] No staged files to lint."
   exit 0
 fi
@@ -43,9 +49,15 @@ has_cmd() {
 # --------------------------------------------------------------------------
 # Helper: filter files by extension
 # --------------------------------------------------------------------------
-files_matching() {
-  local pattern="$1"
-  echo "$STAGED_FILES" | grep -E "$pattern" || true
+# Sets MATCHED to the staged files whose name matches the pattern
+match_files() {
+  local pattern="$1" f
+  MATCHED=()
+  for f in "${STAGED_FILES[@]}"; do
+    if [[ "$f" =~ $pattern ]]; then
+      MATCHED+=("$f")
+    fi
+  done
 }
 
 ERRORS=0
@@ -53,18 +65,18 @@ ERRORS=0
 # --------------------------------------------------------------------------
 # JavaScript / TypeScript
 # --------------------------------------------------------------------------
-JS_FILES=$(files_matching '\.(js|jsx|ts|tsx|mjs|cjs)$')
+match_files '\.(js|jsx|ts|tsx|mjs|cjs)$'
 
-if [[ -n "$JS_FILES" ]]; then
+if [[ ${#MATCHED[@]} -gt 0 ]]; then
   if has_cmd eslint; then
     echo "[lint-hook] Running ESLint on staged JS/TS files..."
-    echo "$JS_FILES" | xargs eslint --no-warn-ignored --max-warnings=0 || ERRORS=1
+    printf '%s\0' "${MATCHED[@]}" | xargs -0 eslint --no-warn-ignored --max-warnings=0 || ERRORS=1
   elif has_cmd biome; then
     echo "[lint-hook] Running Biome on staged JS/TS files..."
-    echo "$JS_FILES" | xargs biome check --no-errors-on-unmatched || ERRORS=1
+    printf '%s\0' "${MATCHED[@]}" | xargs -0 biome check --no-errors-on-unmatched || ERRORS=1
   elif [[ -f node_modules/.bin/eslint ]]; then
     echo "[lint-hook] Running local ESLint on staged JS/TS files..."
-    echo "$JS_FILES" | xargs node_modules/.bin/eslint --no-warn-ignored --max-warnings=0 || ERRORS=1
+    printf '%s\0' "${MATCHED[@]}" | xargs -0 node_modules/.bin/eslint --no-warn-ignored --max-warnings=0 || ERRORS=1
   fi
 fi
 
@@ -76,39 +88,39 @@ if has_cmd prettier || [[ -f node_modules/.bin/prettier ]]; then
   if ! has_cmd prettier; then
     PRETTIER_CMD="node_modules/.bin/prettier"
   fi
-  PRETTIER_FILES=$(files_matching '\.(js|jsx|ts|tsx|css|scss|json|md|yaml|yml|html|vue|svelte)$')
-  if [[ -n "$PRETTIER_FILES" ]]; then
+  match_files '\.(js|jsx|ts|tsx|css|scss|json|md|yaml|yml|html|vue|svelte)$'
+  if [[ ${#MATCHED[@]} -gt 0 ]]; then
     echo "[lint-hook] Running Prettier check on staged files..."
-    echo "$PRETTIER_FILES" | xargs "$PRETTIER_CMD" --check 2>/dev/null || ERRORS=1
+    printf '%s\0' "${MATCHED[@]}" | xargs -0 "$PRETTIER_CMD" --check 2>/dev/null || ERRORS=1
   fi
 fi
 
 # --------------------------------------------------------------------------
 # Python
 # --------------------------------------------------------------------------
-PY_FILES=$(files_matching '\.py$')
+match_files '\.py$'
 
-if [[ -n "$PY_FILES" ]]; then
+if [[ ${#MATCHED[@]} -gt 0 ]]; then
   if has_cmd ruff; then
     echo "[lint-hook] Running Ruff on staged Python files..."
-    echo "$PY_FILES" | xargs ruff check || ERRORS=1
+    printf '%s\0' "${MATCHED[@]}" | xargs -0 ruff check || ERRORS=1
   elif has_cmd flake8; then
     echo "[lint-hook] Running Flake8 on staged Python files..."
-    echo "$PY_FILES" | xargs flake8 || ERRORS=1
+    printf '%s\0' "${MATCHED[@]}" | xargs -0 flake8 || ERRORS=1
   fi
 
   if has_cmd black; then
     echo "[lint-hook] Running Black format check on staged Python files..."
-    echo "$PY_FILES" | xargs black --check --quiet || ERRORS=1
+    printf '%s\0' "${MATCHED[@]}" | xargs -0 black --check --quiet || ERRORS=1
   fi
 fi
 
 # --------------------------------------------------------------------------
 # Go
 # --------------------------------------------------------------------------
-GO_FILES=$(files_matching '\.go$')
+match_files '\.go$'
 
-if [[ -n "$GO_FILES" ]]; then
+if [[ ${#MATCHED[@]} -gt 0 ]]; then
   if has_cmd golangci-lint; then
     echo "[lint-hook] Running golangci-lint..."
     golangci-lint run --new-from-rev=HEAD || ERRORS=1
@@ -121,9 +133,9 @@ fi
 # --------------------------------------------------------------------------
 # Rust
 # --------------------------------------------------------------------------
-RS_FILES=$(files_matching '\.rs$')
+match_files '\.rs$'
 
-if [[ -n "$RS_FILES" ]]; then
+if [[ ${#MATCHED[@]} -gt 0 ]]; then
   if has_cmd cargo; then
     echo "[lint-hook] Running cargo clippy..."
     cargo clippy --all-targets --all-features -- -D warnings 2>/dev/null || ERRORS=1
