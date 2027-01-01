@@ -6,8 +6,8 @@ Update the `recipe-hooks` and `recipe-guards` plugins, or copy the two scripts a
 
 ### Fixed
 
-- `block-dangerous-commands.sh` let a downloaded script run when the shell had a path or `sudo` had a flag (`curl ... | /bin/sh`, `curl ... | sudo -E bash -`). Both are blocked now
-- `pre-commit-lint.sh` did not lint a staged file with a non-ASCII name, split a name with a space into two, and passed a name starting with `-` to the linter as an option
+- `block-dangerous-commands.sh` let a downloaded script run in many shapes: a path on the shell, `sudo` or `env`; flags such as `sudo -u root`; a `;`, `&&` or redirect right after the shell; `tee` in between; `command`, `exec`, `nohup` or `VAR=value` in front; `python3 -`; `bash <(curl ...)` and `bash -c "$(curl ...)"`. All are blocked now, including installers that document the last two forms
+- `pre-commit-lint.sh` did not lint a staged file whose name has a non-ASCII letter, a quote, a backslash, a tab or a newline, split a name with a space into two, and passed a name starting with `-` or `@` to the linter bare, where it can be read as an option or an argument file. Every name now reaches the linter whole, with `./` in front
 
 ## [2.0.1] - 2026-12-31
 
