@@ -65,8 +65,8 @@ if [[ "$COMMAND" =~ :[[:space:]]*\(\)[[:space:]]*\{[[:space:]]*:[[:space:]]*\|[[
   block "fork bomb"
 fi
 
-# curl https://x | sh, wget -qO- https://x | sudo bash, ... | zsh
-if [[ "$LOWER" =~ (curl|wget)[^|]*\|[[:space:]]*(sudo[[:space:]]+)?(ba|z|da|k)?sh([[:space:]]|$) ]]; then
+# curl https://x | sh, wget -qO- https://x | sudo -E bash -, ... | /bin/zsh
+if [[ "$LOWER" =~ (curl|wget)[^|]*\|[[:space:]]*(sudo([[:space:]]+-[a-z-]+)*[[:space:]]+)?(/[^[:space:]|]*/)?(ba|z|da|k)?sh([[:space:]]|$) ]]; then
   block "piping a downloaded script straight into a shell. Download it, read it, then run it"
 fi
 

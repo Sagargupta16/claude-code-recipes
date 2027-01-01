@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.0.2] - 2027-01-01
+
+Update the `recipe-hooks` and `recipe-guards` plugins, or copy the two scripts again.
+
+### Fixed
+
+- `block-dangerous-commands.sh` let a downloaded script run when the shell had a path or `sudo` had a flag (`curl ... | /bin/sh`, `curl ... | sudo -E bash -`). Both are blocked now
+- `pre-commit-lint.sh` did not lint a staged file with a non-ASCII name, split a name with a space into two, and passed a name starting with `-` to the linter as an option
+
 ## [2.0.1] - 2026-12-31
 
 Only the README changed. Every recipe, skill, hook and plugin is the same as in 2.0.0.

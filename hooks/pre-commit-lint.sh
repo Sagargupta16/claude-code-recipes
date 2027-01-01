@@ -26,7 +26,10 @@ exec 1>&2
 # --------------------------------------------------------------------------
 # Detect staged files
 # --------------------------------------------------------------------------
-STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null || true)
+# quotePath=false: git otherwise prints a non-ASCII name as a quoted escape, which
+# matches no extension below. A name starting with "-" gets "./" so that no linter
+# reads it as an option.
+STAGED_FILES=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACM 2>/dev/null | sed 's|^-|./-|' || true)
 
 if [[ -z "$STAGED_FILES" ]]; then
   echo "[lint-hook] No staged files to lint."
@@ -58,13 +61,13 @@ JS_FILES=$(files_matching '\.(js|jsx|ts|tsx|mjs|cjs)$')
 if [[ -n "$JS_FILES" ]]; then
   if has_cmd eslint; then
     echo "[lint-hook] Running ESLint on staged JS/TS files..."
-    echo "$JS_FILES" | xargs eslint --no-warn-ignored --max-warnings=0 || ERRORS=1
+    echo "$JS_FILES" | tr '\n' '\0' | xargs -0 eslint --no-warn-ignored --max-warnings=0 || ERRORS=1
   elif has_cmd biome; then
     echo "[lint-hook] Running Biome on staged JS/TS files..."
-    echo "$JS_FILES" | xargs biome check --no-errors-on-unmatched || ERRORS=1
+    echo "$JS_FILES" | tr '\n' '\0' | xargs -0 biome check --no-errors-on-unmatched || ERRORS=1
   elif [[ -f node_modules/.bin/eslint ]]; then
     echo "[lint-hook] Running local ESLint on staged JS/TS files..."
-    echo "$JS_FILES" | xargs node_modules/.bin/eslint --no-warn-ignored --max-warnings=0 || ERRORS=1
+    echo "$JS_FILES" | tr '\n' '\0' | xargs -0 node_modules/.bin/eslint --no-warn-ignored --max-warnings=0 || ERRORS=1
   fi
 fi
 
@@ -79,7 +82,7 @@ if has_cmd prettier || [[ -f node_modules/.bin/prettier ]]; then
   PRETTIER_FILES=$(files_matching '\.(js|jsx|ts|tsx|css|scss|json|md|yaml|yml|html|vue|svelte)$')
   if [[ -n "$PRETTIER_FILES" ]]; then
     echo "[lint-hook] Running Prettier check on staged files..."
-    echo "$PRETTIER_FILES" | xargs "$PRETTIER_CMD" --check 2>/dev/null || ERRORS=1
+    echo "$PRETTIER_FILES" | tr '\n' '\0' | xargs -0 "$PRETTIER_CMD" --check 2>/dev/null || ERRORS=1
   fi
 fi
 
@@ -91,15 +94,15 @@ PY_FILES=$(files_matching '\.py$')
 if [[ -n "$PY_FILES" ]]; then
   if has_cmd ruff; then
     echo "[lint-hook] Running Ruff on staged Python files..."
-    echo "$PY_FILES" | xargs ruff check || ERRORS=1
+    echo "$PY_FILES" | tr '\n' '\0' | xargs -0 ruff check || ERRORS=1
   elif has_cmd flake8; then
     echo "[lint-hook] Running Flake8 on staged Python files..."
-    echo "$PY_FILES" | xargs flake8 || ERRORS=1
+    echo "$PY_FILES" | tr '\n' '\0' | xargs -0 flake8 || ERRORS=1
   fi
 
   if has_cmd black; then
     echo "[lint-hook] Running Black format check on staged Python files..."
-    echo "$PY_FILES" | xargs black --check --quiet || ERRORS=1
+    echo "$PY_FILES" | tr '\n' '\0' | xargs -0 black --check --quiet || ERRORS=1
   fi
 fi
 
