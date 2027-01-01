@@ -110,7 +110,7 @@ Provide:
 # ============================================
 # Stage 1: Build
 # ============================================
-FROM node:26.13-slim AS build
+FROM node:26.15-slim AS build
 
 WORKDIR /app
 
@@ -140,7 +140,7 @@ RUN npm prune --production
 # ============================================
 # Stage 2: Production
 # ============================================
-FROM node:26.13-slim AS production
+FROM node:26.15-slim AS production
 
 # Install dumb-init for proper PID 1 signal handling
 RUN apt-get update && \
